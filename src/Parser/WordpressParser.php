@@ -44,7 +44,7 @@ final class WordpressParser implements ParserInterface
 
     public static function createFromHandlers(HandlerContainer $handlers): self
     {
-        return static::createFromNames($handlers->getNames());
+        return self::createFromNames($handlers->getNames());
     }
 
     /** @param string[] $names */
@@ -71,7 +71,7 @@ final class WordpressParser implements ParserInterface
             ? implode('|', array_map(function(string $name): string { return preg_quote($name, '/'); }, $this->names))
             : RegexBuilderUtility::buildNameRegex();
         /** @var non-empty-string $regex */
-        $regex = str_replace('<NAMES>', $names, static::$shortcodeRegex);
+        $regex = str_replace('<NAMES>', $names, self::$shortcodeRegex);
         // @mago-expect analysis:reference-to-undefined-variable
         preg_match_all($regex, $text, $matches, PREG_OFFSET_CAPTURE);
 
@@ -83,7 +83,7 @@ final class WordpressParser implements ParserInterface
         $lastCharacterOffset = 0;
         for($i = 0; $i < $count; $i++) {
             $name = $matches[2][$i][0];
-            $parameters = static::parseParameters($matches[3][$i][0]);
+            $parameters = self::parseParameters($matches[3][$i][0]);
             $content = $matches[5][$i][1] !== -1 ? $matches[5][$i][0] : null;
             [$match, $byteOffset] = $matches[0][$i];
             if($byteOffset > $lastByteOffset) {
@@ -105,7 +105,7 @@ final class WordpressParser implements ParserInterface
         $text = (string)preg_replace('/[\x{00a0}\x{200b}]+/u', ' ', $text);
 
         // @mago-expect analysis:reference-to-undefined-variable
-        if(!preg_match_all(static::$argumentsRegex, $text, $matches, PREG_SET_ORDER)) {
+        if(!preg_match_all(self::$argumentsRegex, $text, $matches, PREG_SET_ORDER)) {
             return ltrim($text) ? [ltrim($text) => null] : [];
         }
 

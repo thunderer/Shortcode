@@ -70,7 +70,7 @@ final class RegexBuilderUtility
         $bbCode = '(?:'.$equals.$space.'(?<bbCode>'.$complex.'|'.$simple.'))?';
 
         // alphanumeric characters and dash
-        $name = '(?<name>'.static::buildNameRegex().')';
+        $name = '(?<name>'.self::buildNameRegex().')';
         // non-greedy match for any characters
         $content = '(?<content>.*?)';
 
