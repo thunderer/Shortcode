@@ -7,17 +7,17 @@ namespace Thunder\Shortcode\Syntax;
 interface SyntaxInterface
 {
     /** @return non-empty-string */
-    public function getOpeningTag();
+    public function getOpeningTag(): string;
 
     /** @return non-empty-string */
-    public function getClosingTag();
+    public function getClosingTag(): string;
 
     /** @return non-empty-string */
-    public function getClosingTagMarker();
+    public function getClosingTagMarker(): string;
 
     /** @return non-empty-string */
-    public function getParameterValueSeparator();
+    public function getParameterValueSeparator(): string;
 
     /** @return non-empty-string */
-    public function getParameterValueDelimiter();
+    public function getParameterValueDelimiter(): string;
 }

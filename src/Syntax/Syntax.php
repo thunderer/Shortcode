@@ -25,11 +25,11 @@ final class Syntax implements SyntaxInterface
      * @param non-empty-string|null $parameterValueDelimiter
      */
     public function __construct(
-        $openingTag = null,
-        $closingTag = null,
-        $closingTagMarker = null,
-        $parameterValueSeparator = null,
-        $parameterValueDelimiter = null
+        ?string $openingTag = null,
+        ?string $closingTag = null,
+        ?string $closingTagMarker = null,
+        ?string $parameterValueSeparator = null,
+        ?string $parameterValueDelimiter = null
     ) {
         $this->openingTag = $openingTag;
         $this->closingTag = $closingTag;
@@ -39,31 +39,31 @@ final class Syntax implements SyntaxInterface
     }
 
     /** @return non-empty-string */
-    public function getOpeningTag()
+    public function getOpeningTag(): string
     {
         return null !== $this->openingTag ? $this->openingTag : '[';
     }
 
     /** @return non-empty-string */
-    public function getClosingTag()
+    public function getClosingTag(): string
     {
         return null !== $this->closingTag ? $this->closingTag : ']';
     }
 
     /** @return non-empty-string */
-    public function getClosingTagMarker()
+    public function getClosingTagMarker(): string
     {
         return null !== $this->closingTagMarker ? $this->closingTagMarker : '/';
     }
 
     /** @return non-empty-string */
-    public function getParameterValueSeparator()
+    public function getParameterValueSeparator(): string
     {
         return null !== $this->parameterValueSeparator ? $this->parameterValueSeparator : '=';
     }
 
     /** @return non-empty-string */
-    public function getParameterValueDelimiter()
+    public function getParameterValueDelimiter(): string
     {
         return null !== $this->parameterValueDelimiter ? $this->parameterValueDelimiter : '"';
     }

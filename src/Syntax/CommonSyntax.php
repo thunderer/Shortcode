@@ -7,31 +7,31 @@ namespace Thunder\Shortcode\Syntax;
 final class CommonSyntax implements SyntaxInterface
 {
     /** @return non-empty-string */
-    public function getOpeningTag()
+    public function getOpeningTag(): string
     {
         return '[';
     }
 
     /** @return non-empty-string */
-    public function getClosingTag()
+    public function getClosingTag(): string
     {
         return ']';
     }
 
     /** @return non-empty-string */
-    public function getClosingTagMarker()
+    public function getClosingTagMarker(): string
     {
         return '/';
     }
 
     /** @return non-empty-string */
-    public function getParameterValueSeparator()
+    public function getParameterValueSeparator(): string
     {
         return '=';
     }
 
     /** @return non-empty-string */
-    public function getParameterValueDelimiter()
+    public function getParameterValueDelimiter(): string
     {
         return '"';
     }
