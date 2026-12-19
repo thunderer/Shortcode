@@ -11,9 +11,7 @@ interface ParserInterface
     /**
      * Parse single shortcode match into object
      *
-     * @param string $text
-     *
      * @return ParsedShortcodeInterface[]
      */
-    public function parse($text);
+    public function parse(string $text): array;
 }

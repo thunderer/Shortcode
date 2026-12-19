@@ -48,24 +48,14 @@ final class RegularParser implements ParserInterface
     const TOKEN_STRING = 6;
     const TOKEN_WS = 7;
 
-    /** @param SyntaxInterface|null $syntax */
-    public function __construct($syntax = null)
+    public function __construct(?SyntaxInterface $syntax = null)
     {
-        // @mago-expect analysis:redundant-comparison, analysis:redundant-logical-operation, analysis:impossible-condition
-        if(null !== $syntax && false === $syntax instanceof SyntaxInterface) {
-            throw new \LogicException('Parameter $syntax must be an instance of SyntaxInterface.');
-        }
-
         $this->lexerRegex = $this->prepareLexer($syntax ?: new CommonSyntax());
         $this->nameRegex = '~^'.RegexBuilderUtility::buildNameRegex().'$~us';
     }
 
-    /**
-     * @param string $text
-     *
-     * @return ParsedShortcode[]
-     */
-    public function parse($text)
+    /** @return ParsedShortcode[] */
+    public function parse(string $text): array
     {
         $this->tokens = $this->tokenize($text);
         // @mago-expect lint:no-ini-set
@@ -101,18 +91,9 @@ final class RegularParser implements ParserInterface
         return $shortcodes;
     }
 
-    /**
-     * @param string $name
-     * @psalm-param array<string,string|null> $parameters
-     * @param string|null $bbCode
-     * @param int $offset
-     * @param string|null $content
-     * @param string $text
-     *
-     * @return ParsedShortcode
-     */
+    /** @psalm-param array<string,string|null> $parameters */
     // @mago-expect lint:excessive-parameter-list
-    private function getObject($name, $parameters, $bbCode, $offset, $content, $text)
+    private function getObject(string $name, array $parameters, ?string $bbCode, int $offset, ?string $content, string $text): ParsedShortcode
     {
         return new ParsedShortcode(new Shortcode($name, $parameters, $content, $bbCode), $text, $offset);
     }
@@ -284,15 +265,13 @@ final class RegularParser implements ParserInterface
 
     /* --- PARSER ---------------------------------------------------------- */
 
-    /** @return void */
-    private function beginBacktrack()
+    private function beginBacktrack(): void
     {
         $this->backtracks[] = $this->position;
         $this->lastBacktrack = $this->position;
     }
 
-    /** @return string */
-    private function getBacktrack()
+    private function getBacktrack(): string
     {
         $position = array_pop($this->backtracks);
         $backtrack = '';
@@ -307,12 +286,7 @@ final class RegularParser implements ParserInterface
         return $backtrack;
     }
 
-    /**
-     * @param bool $modifyPosition
-     *
-     * @return string
-     */
-    private function backtrack($modifyPosition = true)
+    private function backtrack(bool $modifyPosition = true): string
     {
         $position = array_pop($this->backtracks);
         if($modifyPosition) {
@@ -336,23 +310,12 @@ final class RegularParser implements ParserInterface
         return $backtrack;
     }
 
-    /**
-     * @param int $type
-     *
-     * @return bool
-     */
-    private function lookahead($type)
+    private function lookahead(int $type): bool
     {
         return $this->position < $this->tokensCount && $this->tokens[$this->position][0] === $type;
     }
 
-    /**
-     * @param int|null $type
-     * @param bool $ws
-     *
-     * @return string
-     */
-    private function match($type, $ws)
+    private function match(?int $type, bool $ws): string
     {
         if($this->position >= $this->tokensCount) {
             return '';
@@ -374,12 +337,8 @@ final class RegularParser implements ParserInterface
 
     /* --- LEXER ----------------------------------------------------------- */
 
-    /**
-     * @param string $text
-     *
-     * @psalm-return list<array{0:int,1:string,2:int}>
-     */
-    private function tokenize($text)
+    /** @psalm-return list<array{0:int,1:string,2:int}> */
+    private function tokenize(string $text): array
     {
         // @mago-expect analysis:reference-to-undefined-variable
         $count = preg_match_all($this->lexerRegex, $text, $matches, PREG_SET_ORDER);
@@ -402,7 +361,7 @@ final class RegularParser implements ParserInterface
     }
 
     /** @return non-empty-string */
-    private function prepareLexer(SyntaxInterface $syntax)
+    private function prepareLexer(SyntaxInterface $syntax): string
     {
         // @mago-expect lint:tagged-fixme
         // FIXME: for some reason Psalm does not understand the `@psalm-var callable() $var` annotation

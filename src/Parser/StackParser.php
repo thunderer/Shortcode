@@ -36,14 +36,8 @@ final class StackParser implements ParserInterface
     /** @var positive-int */
     private $delimiterLength;
 
-    /** @param SyntaxInterface|null $syntax */
-    public function __construct($syntax = null)
+    public function __construct(?SyntaxInterface $syntax = null)
     {
-        // @mago-expect analysis:redundant-comparison, analysis:redundant-logical-operation, analysis:impossible-condition
-        if(null !== $syntax && false === $syntax instanceof SyntaxInterface) {
-            throw new \LogicException('Parameter $syntax must be an instance of SyntaxInterface.');
-        }
-
         $syntax = $syntax ?: new CommonSyntax();
         $this->delimiter = $syntax->getParameterValueDelimiter();
         // @mago-expect analysis:invalid-property-assignment-value
@@ -82,12 +76,8 @@ final class StackParser implements ParserInterface
         $this->paramRegex = '~'.$space.'(?<pn>'.$stringToken.')(?:'.$space.$separator.$space.'(?<pv>'.$value.'))?~us';
     }
 
-    /**
-     * @param string $text
-     *
-     * @return ParsedShortcode[]
-     */
-    public function parse($text)
+    /** @return ParsedShortcode[] */
+    public function parse(string $text): array
     {
         // @mago-expect analysis:reference-to-undefined-variable
         $count = preg_match_all($this->tagRegex, $text, $matches, PREG_OFFSET_CAPTURE);
@@ -202,11 +192,10 @@ final class StackParser implements ParserInterface
 
     /**
      * @psalm-param array<int, StackNode> $nodes
-     * @param string $text
      *
      * @return ParsedShortcode[]
      */
-    private function build(array $nodes, $text)
+    private function build(array $nodes, string $text): array
     {
         $shortcodes = array();
         // A node is absorbed (part of a closed ancestor's content) iff its parent is
@@ -247,12 +236,8 @@ final class StackParser implements ParserInterface
         return $shortcodes;
     }
 
-    /**
-     * @param string $text
-     *
-     * @psalm-return array<string,string|null>
-     */
-    private function parseParameters($text)
+    /** @psalm-return array<string,string|null> */
+    private function parseParameters(string $text): array
     {
         // @mago-expect analysis:reference-to-undefined-variable
         if('' === $text || false === preg_match_all($this->paramRegex, $text, $matches, PREG_SET_ORDER)) {
@@ -271,13 +256,8 @@ final class StackParser implements ParserInterface
         return $parameters;
     }
 
-    /**
-     * @param string $value
-     *
-     * @return string
-     * @psalm-suppress InvalidFalsableReturnType
-     */
-    private function extractValue($value)
+    /** @psalm-suppress InvalidFalsableReturnType */
+    private function extractValue(string $value): string
     {
         $length = $this->delimiterLength;
         if(strlen($value) >= 2 * $length

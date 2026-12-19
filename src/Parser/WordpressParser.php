@@ -41,18 +41,13 @@ final class WordpressParser implements ParserInterface
     {
     }
 
-    /** @return self */
-    public static function createFromHandlers(HandlerContainer $handlers)
+    public static function createFromHandlers(HandlerContainer $handlers): self
     {
         return static::createFromNames($handlers->getNames());
     }
 
-    /**
-     * @param string[] $names
-     *
-     * @return self
-     */
-    public static function createFromNames(array $names)
+    /** @param string[] $names */
+    public static function createFromNames(array $names): self
     {
         foreach($names as $name) {
             /** @psalm-suppress DocblockTypeContradiction, RedundantConditionGivenDocblockType */
@@ -68,12 +63,8 @@ final class WordpressParser implements ParserInterface
         return $self;
     }
 
-    /**
-     * @param string $text
-     *
-     * @return ParsedShortcode[]
-     */
-    public function parse($text)
+    /** @return ParsedShortcode[] */
+    public function parse(string $text): array
     {
         $names = $this->names
             ? implode('|', array_map(function($name) { return preg_quote($name, '/'); }, $this->names))
@@ -108,12 +99,8 @@ final class WordpressParser implements ParserInterface
         return $shortcodes;
     }
 
-    /**
-     * @param string $text
-     *
-     * @psalm-return array<string,string|null>
-     */
-    private static function parseParameters($text)
+    /** @psalm-return array<string,string|null> */
+    private static function parseParameters(string $text): array
     {
         $text = preg_replace('/[\x{00a0}\x{200b}]+/u', ' ', $text);
 

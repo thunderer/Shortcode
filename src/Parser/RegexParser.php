@@ -27,14 +27,8 @@ final class RegexParser implements ParserInterface
     /** @var int */
     private $parameterValueDelimiterLength;
 
-    /** @param SyntaxInterface|null $syntax */
-    public function __construct($syntax = null)
+    public function __construct(?SyntaxInterface $syntax = null)
     {
-        // @mago-expect analysis:redundant-comparison, analysis:redundant-logical-operation, analysis:impossible-condition
-        if(null !== $syntax && false === $syntax instanceof SyntaxInterface) {
-            throw new \LogicException('Parameter $syntax must be an instance of SyntaxInterface.');
-        }
-
         $this->syntax = $syntax ?: new Syntax();
         $this->shortcodeRegex = RegexBuilderUtility::buildShortcodeRegex($this->syntax);
         $this->singleShortcodeRegex = RegexBuilderUtility::buildSingleShortcodeRegex($this->syntax);
@@ -44,12 +38,8 @@ final class RegexParser implements ParserInterface
         $this->parameterValueDelimiterLength = strlen($this->parameterValueDelimiter);
     }
 
-    /**
-     * @param string $text
-     *
-     * @return ParsedShortcode[]
-     */
-    public function parse($text)
+    /** @return ParsedShortcode[] */
+    public function parse(string $text): array
     {
         // @mago-expect analysis:reference-to-undefined-variable
         preg_match_all($this->shortcodeRegex, $text, $matches, PREG_OFFSET_CAPTURE);
@@ -72,13 +62,7 @@ final class RegexParser implements ParserInterface
         return $shortcodes;
     }
 
-    /**
-     * @param string $text
-     * @param int $offset
-     *
-     * @return ParsedShortcode
-     */
-    private function parseSingle($text, $offset)
+    private function parseSingle(string $text, int $offset): ParsedShortcode
     {
         // @mago-expect analysis:reference-to-undefined-variable
         preg_match($this->singleShortcodeRegex, $text, $matches, PREG_OFFSET_CAPTURE);
@@ -95,12 +79,8 @@ final class RegexParser implements ParserInterface
         return new ParsedShortcode(new Shortcode($name, $parameters, $content, $bbCode), $text, $offset);
     }
 
-    /**
-     * @param string $text
-     *
-     * @psalm-return array<string,string|null>
-     */
-    private function parseParameters($text)
+    /** @psalm-return array<string,string|null> */
+    private function parseParameters(string $text): array
     {
         // @mago-expect analysis:reference-to-undefined-variable
         preg_match_all($this->parametersRegex, $text, $argsMatches);
@@ -117,35 +97,20 @@ final class RegexParser implements ParserInterface
         return $return;
     }
 
-    /**
-     * @param string|null $value
-     *
-     * @return string|null
-     */
-    private function parseValue($value)
+    private function parseValue(?string $value): ?string
     {
         return null === $value ? null : $this->extractValue(trim($value));
     }
 
-    /**
-     * @param string $value
-     *
-     * @return string
-     * @psalm-suppress InvalidFalsableReturnType
-     */
-    private function extractValue($value)
+    /** @psalm-suppress InvalidFalsableReturnType */
+    private function extractValue(string $value): string
     {
         /** @psalm-suppress FalsableReturnStatement */
         // @mago-expect lint:no-redundant-math
         return $this->isDelimitedValue($value) ? substr($value, $this->parameterValueDelimiterLength, -1 * $this->parameterValueDelimiterLength) : $value;
     }
 
-    /**
-     * @param string $value
-     *
-     * @return bool
-     */
-    private function isDelimitedValue($value)
+    private function isDelimitedValue(string $value): bool
     {
         /** @psalm-suppress ArgumentTypeCoercion */
         return strlen($value) >= 2 * $this->parameterValueDelimiterLength

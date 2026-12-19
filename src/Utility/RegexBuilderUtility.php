@@ -10,25 +10,25 @@ use Thunder\Shortcode\Syntax\SyntaxInterface;
 final class RegexBuilderUtility
 {
     /** @return non-empty-string */
-    public static function buildNameRegex()
+    public static function buildNameRegex(): string
     {
         return '[a-zA-Z0-9-_\\*]+';
     }
 
     /** @return non-empty-string */
-    public static function buildShortcodeRegex(SyntaxInterface $syntax)
+    public static function buildShortcodeRegex(SyntaxInterface $syntax): string
     {
         return '~('.self::createShortcodeRegexContent($syntax).')~us';
     }
 
     /** @return non-empty-string */
-    public static function buildSingleShortcodeRegex(SyntaxInterface $syntax)
+    public static function buildSingleShortcodeRegex(SyntaxInterface $syntax): string
     {
         return '~(\A'.self::createShortcodeRegexContent($syntax).'\Z)~us';
     }
 
     /** @return non-empty-string */
-    public static function buildParametersRegex(SyntaxInterface $syntax)
+    public static function buildParametersRegex(SyntaxInterface $syntax): string
     {
         $equals = self::quote($syntax->getParameterValueSeparator());
         $string = self::quote($syntax->getParameterValueDelimiter());
@@ -45,7 +45,7 @@ final class RegexBuilderUtility
     }
 
     /** @return non-empty-string */
-    private static function createShortcodeRegexContent(SyntaxInterface $syntax)
+    private static function createShortcodeRegexContent(SyntaxInterface $syntax): string
     {
         $open = self::quote($syntax->getOpeningTag());
         $slash = self::quote($syntax->getClosingTagMarker());
@@ -89,7 +89,7 @@ final class RegexBuilderUtility
      *
      * @return non-empty-string
      */
-    private static function quote($text)
+    private static function quote(string $text): string
     {
         // @mago-expect analysis:redundant-docblock-type
         /** @var non-empty-string $quoted */

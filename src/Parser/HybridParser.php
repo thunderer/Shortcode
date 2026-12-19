@@ -12,17 +12,12 @@ if(false) {
      */
     final class HybridParser implements ParserInterface
     {
-        /** @param \Thunder\Shortcode\Syntax\SyntaxInterface|null $syntax */
-        public function __construct($syntax = null)
+        public function __construct(?\Thunder\Shortcode\Syntax\SyntaxInterface $syntax = null)
         {
         }
 
-        /**
-         * @param string $text
-         *
-         * @return \Thunder\Shortcode\Shortcode\ParsedShortcode[]
-         */
-        public function parse($text)
+        /** @return \Thunder\Shortcode\Shortcode\ParsedShortcode[] */
+        public function parse(string $text): array
         {
             return array();
         }

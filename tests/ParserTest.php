@@ -68,9 +68,9 @@ final class ParserTest extends TestCase
         foreach($classes as $class) {
             try {
                 new $class(new \stdClass());
-                $this->fail('Expected LogicException.');
-            } catch(\LogicException $e) {
-                $this->assertSame('Parameter $syntax must be an instance of SyntaxInterface.', $e->getMessage());
+                $this->fail('Expected TypeError.');
+            } catch(\TypeError $e) {
+                $this->assertStringContainsString('SyntaxInterface', $e->getMessage());
             }
         }
     }
