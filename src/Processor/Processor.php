@@ -142,13 +142,13 @@ final class Processor implements ProcessorInterface
                 return $this->applyReplacesReverse($text, $replaces);
             }
 
-            $part = mb_substr(mb_substr($text, $byte, 6 * ($end - $position), '8bit'), 0, $end - $position, 'utf-8');
+            $part = mb_substr(substr($text, $byte, 6 * ($end - $position)), 0, $end - $position, 'utf-8');
             $result .= mb_substr($part, 0, $offset - $position, 'utf-8').$replacement;
             $position = $end;
-            $byte += mb_strlen($part, '8bit');
+            $byte += strlen($part);
         }
 
-        return $result.mb_substr($text, $byte, mb_strlen($text, '8bit'), '8bit');
+        return $result.substr($text, $byte);
     }
 
     /** @param ReplacedShortcode[] $replaces */
