@@ -75,7 +75,7 @@ bbCode: null
 
 EOF;
         $symfonyYamlVersion = InstalledVersions::getVersion('symfony/yaml');
-        $this->assertSame(preg_match('~\A8~', $symfonyYamlVersion) ? $yaml8 : $yaml, $facade->serialize($s, 'yaml'));
+        $this->assertSame(version_compare($symfonyYamlVersion, '8.1.0', '>=') ? $yaml8 : $yaml, $facade->serialize($s, 'yaml'));
         $this->assertSame('c', $facade->unserialize($yaml, 'yaml')->getName());
 
         $xml = <<<EOF

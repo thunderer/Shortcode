@@ -490,11 +490,11 @@ final class ProcessorTest extends AbstractTestCase
             ->add('other', function () { return '[self]'; })
             ->add('random', function () { return '[other]'; });
         $processor = new Processor(new RegexParser(), $handlers);
-        $processor->withMaxIterations(null);
+        $processor = $processor->withMaxIterations(null);
 
         static::assertSame('[self]', $processor->process('[self]'));
         static::assertSame('[self]', $processor->process('[other]'));
-        static::assertSame('[other]', $processor->process('[random]'));
+        static::assertSame('[self]', $processor->process('[random]'));
     }
 
     public function testValidProcessAfterHandlerRemoval()
