@@ -125,10 +125,10 @@ final class RegularParser implements ParserInterface
         if(1 !== preg_match($this->nameRegex, $name, $matches)) { return false; }
         $this->match(self::TOKEN_WS, false);
         // bbCode
-        $bbCode = $this->match(self::TOKEN_SEPARATOR, true) ? $this->value() : null;
-        if(false === $bbCode) { return false; }
+        $bbCode = null;
+        if($this->match(self::TOKEN_SEPARATOR, true) && null === ($bbCode = $this->value())) { return false; }
         // parameters
-        if(false === ($parameters = $this->parameters())) { return false; }
+        if(null === ($parameters = $this->parameters())) { return false; }
 
         // self-closing
         if($this->match(self::TOKEN_MARKER, true)) {
@@ -171,12 +171,11 @@ final class RegularParser implements ParserInterface
             $this->beginBacktrack();
             // @mago-expect analysis:conflicting-reference-constraint
             // @mago-expect analysis:reference-constraint-violation
-            if(false !== ($closingName = $this->close($names))) {
+            if(null !== ($closingName = $this->close($names))) {
                 $this->backtrack();
                 $shortcodes = [];
                 break;
             }
-            $closingName = null;
             $this->backtrack();
 
             $content .= $this->match(null, false);
@@ -209,32 +208,28 @@ final class RegularParser implements ParserInterface
         return [$this->getObject($name, $parameters, $bbCode, $offset, $content, $this->getBacktrack())];
     }
 
-    /**
-     * @param string[] $names
-     *
-     * @return string|false
-     */
-    private function close(array &$names)
+    /** @param string[] $names */
+    private function close(array &$names): ?string
     {
-        if(!$this->match(self::TOKEN_OPEN, true)) { return false; }
-        if(!$this->match(self::TOKEN_MARKER, true)) { return false; }
-        if(!$closingName = $this->match(self::TOKEN_STRING, true)) { return false; }
-        if(!$this->match(self::TOKEN_CLOSE, false)) { return false; }
+        if(!$this->match(self::TOKEN_OPEN, true)) { return null; }
+        if(!$this->match(self::TOKEN_MARKER, true)) { return null; }
+        if(!$closingName = $this->match(self::TOKEN_STRING, true)) { return null; }
+        if(!$this->match(self::TOKEN_CLOSE, false)) { return null; }
 
-        return \in_array($closingName, $names, true) ? $closingName : false;
+        return \in_array($closingName, $names, true) ? $closingName : null;
     }
 
-    /** @psalm-return array<string,string|null>|false */
-    private function parameters()
+    /** @psalm-return array<string,string|null>|null */
+    private function parameters(): ?array
     {
         $parameters = [];
 
         while(true) {
             $this->match(self::TOKEN_WS, false);
             if($this->lookahead(self::TOKEN_MARKER) || $this->lookahead(self::TOKEN_CLOSE)) { break; }
-            if(!$name = $this->match(self::TOKEN_STRING, true)) { return false; }
+            if(!$name = $this->match(self::TOKEN_STRING, true)) { return null; }
             if(!$this->match(self::TOKEN_SEPARATOR, true)) { $parameters[$name] = null; continue; }
-            if(false === ($value = $this->value())) { return false; }
+            if(null === ($value = $this->value())) { return null; }
             $this->match(self::TOKEN_WS, false);
 
             $parameters[$name] = $value;
@@ -243,8 +238,7 @@ final class RegularParser implements ParserInterface
         return $parameters;
     }
 
-    /** @return false|string */
-    private function value()
+    private function value(): ?string
     {
         $value = '';
 
@@ -253,7 +247,7 @@ final class RegularParser implements ParserInterface
                 $value .= $this->match(null, false);
             }
 
-            return $this->match(self::TOKEN_DELIMITER, false) ? $value : false;
+            return $this->match(self::TOKEN_DELIMITER, false) ? $value : null;
         }
 
         if('' !== $tmp = $this->match(self::TOKEN_STRING, false)) {
@@ -265,7 +259,7 @@ final class RegularParser implements ParserInterface
             return $value;
         }
 
-        return false;
+        return null;
     }
 
     /* --- PARSER ---------------------------------------------------------- */
