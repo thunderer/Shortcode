@@ -18,12 +18,8 @@ final class XmlSerializer implements SerializerInterface
      *   </parameters>
      *   <content>CONTENT></content>
      * </shortcode>
-     *
-     * @param ShortcodeInterface $shortcode
-     *
-     * @return string
      */
-    public function serialize(ShortcodeInterface $shortcode)
+    public function serialize(ShortcodeInterface $shortcode): string
     {
         $doc = new \DOMDocument('1.0', 'UTF-8');
         $doc->preserveWhiteSpace = false;
@@ -59,14 +55,7 @@ final class XmlSerializer implements SerializerInterface
         return $doc->saveXML();
     }
 
-    /**
-     * @param \DOMDocument $doc
-     * @param string $name
-     * @param string|null $content
-     *
-     * @return \DOMElement
-     */
-    private function createCDataNode(\DOMDocument $doc, $name, $content)
+    private function createCDataNode(\DOMDocument $doc, string $name, ?string $content): \DOMElement
     {
         $node = $doc->createElement($name);
 
@@ -79,12 +68,8 @@ final class XmlSerializer implements SerializerInterface
         return $node;
     }
 
-    /**
-     * @param string $text
-     *
-     * @return Shortcode
-     */
-    public function unserialize($text)
+    /** @return Shortcode */
+    public function unserialize(string $text): ShortcodeInterface
     {
         $xml = new \DOMDocument();
         $internalErrors = libxml_use_internal_errors(true);
@@ -128,12 +113,7 @@ final class XmlSerializer implements SerializerInterface
         return new Shortcode($name, $parameters, $content, $bbCode);
     }
 
-    /**
-     * @param \DOMNodeList $node
-     *
-     * @return string|null
-     */
-    private function getValue(\DOMNodeList $node)
+    private function getValue(\DOMNodeList $node): ?string
     {
         /** @psalm-suppress PossiblyNullReference,PossiblyNullPropertyFetch */
         // @mago-expect analysis:possible-method-access-on-null, analysis:non-existent-method
@@ -143,13 +123,7 @@ final class XmlSerializer implements SerializerInterface
             : null;
     }
 
-    /**
-     * @param \DOMNode $node
-     * @param string $name
-     *
-     * @return string
-     */
-    private function getAttribute(\DOMNode $node, $name)
+    private function getAttribute(\DOMNode $node, string $name): string
     {
         /**
          * @var \DOMNode $attribute

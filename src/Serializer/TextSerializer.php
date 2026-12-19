@@ -15,19 +15,13 @@ final class TextSerializer implements SerializerInterface
     /** @var SyntaxInterface */
     private $syntax;
 
-    /** @param SyntaxInterface|null $syntax */
-    public function __construct($syntax = null)
+    public function __construct(?SyntaxInterface $syntax = null)
     {
-        // @mago-expect analysis:redundant-comparison, analysis:redundant-logical-operation, analysis:impossible-condition
-        if(null !== $syntax && false === $syntax instanceof SyntaxInterface) {
-            throw new \LogicException('Parameter $syntax must be an instance of SyntaxInterface.');
-        }
-
         $this->syntax = $syntax ?: new Syntax();
     }
 
     /** @inheritDoc */
-    public function serialize(ShortcodeInterface $shortcode)
+    public function serialize(ShortcodeInterface $shortcode): string
     {
         $open = $this->syntax->getOpeningTag();
         $close = $this->syntax->getClosingTag();
@@ -44,12 +38,8 @@ final class TextSerializer implements SerializerInterface
             : $return.$close.(string)$shortcode->getContent().$open.$marker.$shortcode->getName().$close;
     }
 
-    /**
-     * @psalm-param array<string,string|null> $parameters
-     *
-     * @return string
-     */
-    private function serializeParameters(array $parameters)
+    /** @psalm-param array<string,string|null> $parameters */
+    private function serializeParameters(array $parameters): string
     {
         // unfortunately array_reduce() does not support keys
         $return = '';
@@ -60,12 +50,7 @@ final class TextSerializer implements SerializerInterface
         return $return;
     }
 
-    /**
-     * @param string|null $value
-     *
-     * @return string
-     */
-    private function serializeValue($value)
+    private function serializeValue(?string $value): string
     {
         if (null === $value) {
             return '';
@@ -79,7 +64,7 @@ final class TextSerializer implements SerializerInterface
             : $delimiter.$value.$delimiter);
     }
 
-    public function unserialize($text)
+    public function unserialize(string $text): ShortcodeInterface
     {
         $parser = new RegexParser();
 

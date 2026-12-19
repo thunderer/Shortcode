@@ -13,7 +13,7 @@ use Thunder\Shortcode\Shortcode\ShortcodeInterface;
  */
 final class YamlSerializer implements SerializerInterface
 {
-    public function serialize(ShortcodeInterface $shortcode)
+    public function serialize(ShortcodeInterface $shortcode): string
     {
         return Yaml::dump(array(
             'name' => $shortcode->getName(),
@@ -23,12 +23,8 @@ final class YamlSerializer implements SerializerInterface
         ));
     }
 
-    /**
-     * @param string $text
-     *
-     * @return Shortcode
-     */
-    public function unserialize($text)
+    /** @return Shortcode */
+    public function unserialize(string $text): ShortcodeInterface
     {
         /** @psalm-var array{name:string,parameters:array<string,string|null>,bbCode:string|null,content:string|null}|null $data */
         $data = Yaml::parse($text);

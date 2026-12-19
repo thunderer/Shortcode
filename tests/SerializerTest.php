@@ -143,7 +143,7 @@ final class SerializerTest extends TestCase
 
     public function testExceptionOnInvalidTextSerializerSyntax()
     {
-        $this->expectException('LogicException');
+        $this->expectException('TypeError');
         new TextSerializer(new \stdClass());
     }
 

@@ -11,7 +11,7 @@ use Thunder\Shortcode\Shortcode\ShortcodeInterface;
  */
 final class JsonSerializer implements SerializerInterface
 {
-    public function serialize(ShortcodeInterface $shortcode)
+    public function serialize(ShortcodeInterface $shortcode): string
     {
         // @mago-expect analysis:falsable-return-statement, analysis:invalid-return-statement
         return json_encode(array(
@@ -22,12 +22,8 @@ final class JsonSerializer implements SerializerInterface
         ));
     }
 
-    /**
-     * @param string $text
-     *
-     * @return Shortcode
-     */
-    public function unserialize($text)
+    /** @return Shortcode */
+    public function unserialize(string $text): ShortcodeInterface
     {
         /** @psalm-var array{name:string,parameters:array<string,string|null>,bbCode:string|null,content:string|null}|null $data */
         $data = json_decode($text, true);
