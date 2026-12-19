@@ -10,7 +10,7 @@ abstract class AbstractTestCase extends TestCase
 {
     public function willThrowException($exception)
     {
-        version_compare(phpversion(), '7.0.0') > 0
+        method_exists($this, 'expectException')
             ? $this->expectException($exception)
             : $this->setExpectedException($exception);
     }
