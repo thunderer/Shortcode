@@ -78,29 +78,20 @@ class ShortcodeFacade
         return $self;
     }
 
-    /** @return void */
-    private function rebuildProcessor()
+    private function rebuildProcessor(): void
     {
         $this->processor = new Processor($this->parser, $this->handlers);
         $this->processor = $this->processor->withEventContainer($this->events);
     }
 
-    /**
-     * @param string $text
-     *
-     * @return string
-     */
-    public function process($text)
+    /** @return string */
+    public function process(string $text)
     {
         return $this->processor->process($text);
     }
 
-    /**
-     * @param string $text
-     *
-     * @return ParsedShortcodeInterface[]
-     */
-    public function parse($text)
+    /** @return ParsedShortcodeInterface[] */
+    public function parse(string $text)
     {
         return $this->parser->parse($text);
     }
@@ -115,12 +106,11 @@ class ShortcodeFacade
     }
 
     /**
-     * @param callable $handler
      * @psalm-param callable(ShortcodeInterface):string $handler
      *
      * @return $this
      */
-    public function setDefaultHandler($handler)
+    public function setDefaultHandler(callable $handler)
     {
         $this->handlers->setDefault($handler);
 
@@ -128,38 +118,27 @@ class ShortcodeFacade
     }
 
     /**
-     * @param string $name
      * @psalm-param callable(ShortcodeInterface):string $handler
      *
      * @return $this
      */
-    public function addHandler($name, $handler)
+    public function addHandler(string $name, callable $handler)
     {
         $this->handlers->add($name, $handler);
 
         return $this;
     }
 
-    /**
-     * @param string $alias
-     * @param string $name
-     *
-     * @return $this
-     */
-    public function addHandlerAlias($alias, $name)
+    /** @return $this */
+    public function addHandlerAlias(string $alias, string $name)
     {
         $this->handlers->addAlias($alias, $name);
 
         return $this;
     }
 
-    /**
-     * @param string $name
-     * @param callable $handler
-     *
-     * @return $this
-     */
-    public function addEventHandler($name, $handler)
+    /** @return $this */
+    public function addEventHandler(string $name, callable $handler)
     {
         $this->events->addListener($name, $handler);
 
@@ -168,12 +147,8 @@ class ShortcodeFacade
 
     /* --- SERIALIZATION --------------------------------------------------- */
 
-    /**
-     * @param string $format
-     *
-     * @return string
-     */
-    public function serialize(ShortcodeInterface $shortcode, $format)
+    /** @return string */
+    public function serialize(ShortcodeInterface $shortcode, string $format)
     {
         switch($format) {
             case 'text': return $this->textSerializer->serialize($shortcode);
@@ -184,13 +159,8 @@ class ShortcodeFacade
         }
     }
 
-    /**
-     * @param string $text
-     * @param string $format
-     *
-     * @return ShortcodeInterface
-     */
-    public function unserialize($text, $format)
+    /** @return ShortcodeInterface */
+    public function unserialize(string $text, string $format)
     {
         switch($format) {
             case 'text': return $this->textSerializer->unserialize($text);
@@ -215,17 +185,15 @@ class ShortcodeFacade
 
     /**
      * @deprecated use serialize($shortcode, $format)
-     * @param string $text
      *
      * @return ShortcodeInterface
      */
-    public function unserializeFromText($text) { return $this->unserialize($text, 'text'); }
+    public function unserializeFromText(string $text) { return $this->unserialize($text, 'text'); }
 
     /**
      * @deprecated use serialize($shortcode, $format)
-     * @param string $text
      *
      * @return ShortcodeInterface
      */
-    public function unserializeFromJson($text) { return $this->unserialize($text, 'json'); }
+    public function unserializeFromJson(string $text) { return $this->unserialize($text, 'json'); }
 }
