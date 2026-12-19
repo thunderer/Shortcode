@@ -52,7 +52,6 @@ final class RegexParser implements ParserInterface
         $lastByteOffset = 0;
         $lastCharacterOffset = 0;
         foreach($matches[0] as [$match, $byteOffset]) {
-            /** @psalm-suppress PossiblyFalseArgument */
             if($byteOffset > $lastByteOffset) {
                 $lastCharacterOffset += mb_strlen(substr($text, $lastByteOffset, $byteOffset - $lastByteOffset), 'utf-8');
                 $lastByteOffset = $byteOffset;
@@ -102,10 +101,8 @@ final class RegexParser implements ParserInterface
         return null === $value ? null : $this->extractValue(trim($value));
     }
 
-    /** @psalm-suppress InvalidFalsableReturnType */
     private function extractValue(string $value): string
     {
-        /** @psalm-suppress FalsableReturnStatement */
         // @mago-expect lint:no-redundant-math
         return $this->isDelimitedValue($value) ? substr($value, $this->parameterValueDelimiterLength, -1 * $this->parameterValueDelimiterLength) : $value;
     }

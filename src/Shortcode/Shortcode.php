@@ -18,7 +18,7 @@ final class Shortcode extends AbstractShortcode implements ShortcodeInterface
         }
 
         foreach($parameters as $value) {
-            /** @psalm-suppress DocblockTypeContradiction, RedundantConditionGivenDocblockType */
+            /** @psalm-suppress DocblockTypeContradiction */
             // @mago-expect analysis:redundant-comparison, analysis:redundant-logical-operation, analysis:impossible-condition
             if(false === is_string($value) && null !== $value) {
                 throw new \InvalidArgumentException('Parameter values must be either string or empty (null)!');

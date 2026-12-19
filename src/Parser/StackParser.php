@@ -143,7 +143,6 @@ final class StackParser implements ParserInterface
                 $offset = $byteStart;
             } else {
                 if($byteStart > $lastByte) {
-                    /** @psalm-suppress PossiblyFalseArgument */
                     $lastChar += mb_strlen(substr($text, $lastByte, $byteStart - $lastByte), 'utf-8');
                     $lastByte = $byteStart;
                 }
@@ -217,9 +216,7 @@ final class StackParser implements ParserInterface
             $parameters = '' === $parametersText ? [] : $this->parseParameters($parametersText);
             $bbCode = null === $bbCodeText ? null : $this->extractValue($bbCodeText);
 
-            /** @psalm-suppress PossiblyFalseArgument */
             $shortcode = new Shortcode($name, $parameters, $content, $bbCode);
-            /** @psalm-suppress PossiblyFalseArgument */
             $shortcodes[] = new ParsedShortcode($shortcode, $shortcodeText, $offset);
         }
 
@@ -246,14 +243,12 @@ final class StackParser implements ParserInterface
         return $parameters;
     }
 
-    /** @psalm-suppress InvalidFalsableReturnType */
     private function extractValue(string $value): string
     {
         $length = $this->delimiterLength;
         if(strlen($value) >= 2 * $length
             && strncmp($value, $this->delimiter, $length) === 0
             && substr($value, -$length) === $this->delimiter) {
-            /** @psalm-suppress FalsableReturnStatement */
             return substr($value, $length, -$length);
         }
 

@@ -154,7 +154,6 @@ final class RegularParser implements ParserInterface
 
             $this->beginBacktrack();
             // @mago-expect analysis:possibly-invalid-argument
-            /** @psalm-suppress ArgumentTypeCoercion */
             $contentMatchedShortcodes = $this->shortcode($names);
             if(\is_string($contentMatchedShortcodes)) {
                 $closingName = $contentMatchedShortcodes;
