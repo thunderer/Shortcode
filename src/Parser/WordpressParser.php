@@ -14,7 +14,7 @@ use Thunder\Shortcode\Utility\RegexBuilderUtility;
  * This is a direct port of WordPress' shortcode parser with code copied from
  * its latest release (4.3.1 at the moment) adjusted to conform to this library.
  * Main regex was copied from get_shortcode_regex(), changed to handle all
- * shortcode names and folded into single string ($shortcodeRegex property),
+ * shortcode names and folded into single string (SHORTCODE_REGEX constant),
  * method parseParameters() is a copy of function shortcode_parse_atts(). Code
  * was only structurally refactored for better readability. Read the comment
  * at the bottom of ParserTest::provideShortcodes() to understand the
@@ -30,10 +30,8 @@ use Thunder\Shortcode\Utility\RegexBuilderUtility;
  */
 final class WordpressParser implements ParserInterface
 {
-    /** @var non-empty-string */
-    private static $shortcodeRegex = '/\\[(\\[?)(<NAMES>)(?![\\w-])([^\\]\\/]*(?:\\/(?!\\])[^\\]\\/]*)*?)(?:(\\/)\\]|\\](?:([^\\[]*+(?:\\[(?!\\/\\2\\])[^\\[]*+)*+)\\[\\/\\2\\])?)(\\]?)/s';
-    /** @var non-empty-string */
-    private static $argumentsRegex = '/([\w-]+)\s*=\s*"([^"]*)"(?:\s|$)|([\w-]+)\s*=\s*\'([^\']*)\'(?:\s|$)|([\w-]+)\s*=\s*([^\s\'"]+)(?:\s|$)|"([^"]*)"(?:\s|$)|(\S+)(?:\s|$)/';
+    private const SHORTCODE_REGEX = '/\\[(\\[?)(<NAMES>)(?![\\w-])([^\\]\\/]*(?:\\/(?!\\])[^\\]\\/]*)*?)(?:(\\/)\\]|\\](?:([^\\[]*+(?:\\[(?!\\/\\2\\])[^\\[]*+)*+)\\[\\/\\2\\])?)(\\]?)/s';
+    private const ARGUMENTS_REGEX = '/([\w-]+)\s*=\s*"([^"]*)"(?:\s|$)|([\w-]+)\s*=\s*\'([^\']*)\'(?:\s|$)|([\w-]+)\s*=\s*([^\s\'"]+)(?:\s|$)|"([^"]*)"(?:\s|$)|(\S+)(?:\s|$)/';
 
     /** @var string[] */
     private $names = [];
@@ -71,7 +69,7 @@ final class WordpressParser implements ParserInterface
             ? implode('|', array_map(function(string $name): string { return preg_quote($name, '/'); }, $this->names))
             : RegexBuilderUtility::buildNameRegex();
         /** @var non-empty-string $regex */
-        $regex = str_replace('<NAMES>', $names, self::$shortcodeRegex);
+        $regex = str_replace('<NAMES>', $names, self::SHORTCODE_REGEX);
         // @mago-expect analysis:reference-to-undefined-variable
         preg_match_all($regex, $text, $matches, PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL);
 
@@ -105,7 +103,7 @@ final class WordpressParser implements ParserInterface
         $text = (string)preg_replace('/[\x{00a0}\x{200b}]+/u', ' ', $text);
 
         // @mago-expect analysis:reference-to-undefined-variable
-        if(!preg_match_all(self::$argumentsRegex, $text, $matches, PREG_SET_ORDER)) {
+        if(!preg_match_all(self::ARGUMENTS_REGEX, $text, $matches, PREG_SET_ORDER)) {
             return ltrim($text) ? [ltrim($text) => null] : [];
         }
 
