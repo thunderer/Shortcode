@@ -368,15 +368,11 @@ final class RegularParser implements ParserInterface
     /** @return non-empty-string */
     private function prepareLexer(SyntaxInterface $syntax): string
     {
-        // @mago-expect lint:tagged-fixme
-        // FIXME: for some reason Psalm does not understand the `@psalm-var callable() $var` annotation
-        /** @psalm-suppress MissingClosureParamType,MissingClosureReturnType */
-        $group = function($text) {
-            return '('.preg_quote((string)$text, '~').')';
+        $group = function(string $text): string {
+            return '('.preg_quote($text, '~').')';
         };
-        /** @psalm-suppress MissingClosureParamType,MissingClosureReturnType */
-        $quote = function($text) {
-            return preg_quote((string)$text, '~');
+        $quote = function(string $text): string {
+            return preg_quote($text, '~');
         };
 
         // a character that starts an opening tag is text when another opening tag starts before it ends,

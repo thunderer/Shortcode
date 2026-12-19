@@ -23,7 +23,7 @@ final class PlaceholderHandler
     public function __invoke(ShortcodeInterface $shortcode): string
     {
         $args = $shortcode->getParameters();
-        $keys = array_map(function($key) { return $this->delimiter.$key.$this->delimiter; }, array_keys($args));
+        $keys = array_map(function(string $key): string { return $this->delimiter.$key.$this->delimiter; }, array_keys($args));
         /** @var string[] $values */
         $values = array_values($args);
 

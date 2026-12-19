@@ -277,6 +277,8 @@ final class ProcessorTest extends TestCase
         return [
             ['[declare date]%year%.%month%.%day%[/declare][date year=2015 month=08 day=26]', '2015.08.26'],
             ['[declare 5]%param%[/declare][5 param=value]', 'value'],
+            ['[declare sample]%5%[/declare][sample 5=value]', 'value'],
+            ['[placeholder 5=value]%5%[/placeholder]', 'value'],
             ['[declare sample]%param%[/declare][invalid param=value]', '[invalid param=value]'],
             ['[declare]%param%[/declare][invalid param=value]', '[invalid param=value]'],
             ['[url]http://kowalczyk.cc[/url]', '<a href="http://kowalczyk.cc">http://kowalczyk.cc</a>'],

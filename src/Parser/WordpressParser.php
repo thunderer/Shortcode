@@ -68,7 +68,7 @@ final class WordpressParser implements ParserInterface
     public function parse(string $text): array
     {
         $names = $this->names
-            ? implode('|', array_map(function($name) { return preg_quote($name, '/'); }, $this->names))
+            ? implode('|', array_map(function(string $name): string { return preg_quote($name, '/'); }, $this->names))
             : RegexBuilderUtility::buildNameRegex();
         /** @var non-empty-string $regex */
         $regex = str_replace('<NAMES>', $names, static::$shortcodeRegex);
