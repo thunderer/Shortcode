@@ -196,8 +196,8 @@ final class ProcessorTest extends TestCase
         $events = new EventContainer();
         $events->addListener(Events::FILTER_SHORTCODES, function(FilterShortcodesEvent $event) use($shortcodes) {
             $parsed = [];
-            foreach($shortcodes as $shortcode) {
-                $parsed[] = new ParsedShortcode(new Shortcode('r', ['r' => $shortcode[0]], null), $shortcode[1], $shortcode[2]);
+            foreach($shortcodes as [$replacement, $shortcodeText, $offset]) {
+                $parsed[] = new ParsedShortcode(new Shortcode('r', ['r' => $replacement], null), $shortcodeText, $offset);
             }
             $event->setShortcodes($parsed);
         });

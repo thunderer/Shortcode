@@ -479,10 +479,10 @@ final class ParserTest extends TestCase
         ];
 
         $result = [];
-        foreach($cases as $case) {
-            $result[] = [new RegularParser($case[0]), $case[1], $case[2]];
-            $result[] = [new StackParser($case[0]), $case[1], $case[2]];
-            $result[] = [new HybridParser($case[0]), $case[1], $case[2]];
+        foreach($cases as [$syntax, $text, $expected]) {
+            $result[] = [new RegularParser($syntax), $text, $expected];
+            $result[] = [new StackParser($syntax), $text, $expected];
+            $result[] = [new HybridParser($syntax), $text, $expected];
         }
 
         return $result;

@@ -46,18 +46,19 @@ final class RegexParser implements ParserInterface
         preg_match_all($this->shortcodeRegex, $text, $matches, PREG_OFFSET_CAPTURE);
 
         // loop instead of array_map to pass the arguments explicitly
+        // @mago-expect analysis:docblock-type-mismatch
+        /** @psalm-var array<array-key,list<array{0:string,1:int}>> $matches */
         $shortcodes = [];
         $lastByteOffset = 0;
         $lastCharacterOffset = 0;
-        foreach($matches[0] as $match) {
+        foreach($matches[0] as [$match, $byteOffset]) {
             /** @psalm-suppress PossiblyFalseArgument */
-            if($match[1] > $lastByteOffset) {
-                // @mago-expect analysis:invalid-operand, analysis:possibly-invalid-operand, analysis:possibly-invalid-argument, analysis:mixed-argument
-                $lastCharacterOffset += mb_strlen(substr($text, $lastByteOffset, $match[1] - $lastByteOffset), 'utf-8');
-                $lastByteOffset = $match[1];
+            if($byteOffset > $lastByteOffset) {
+                $lastCharacterOffset += mb_strlen(substr($text, $lastByteOffset, $byteOffset - $lastByteOffset), 'utf-8');
+                $lastByteOffset = $byteOffset;
             }
             $offset = $lastCharacterOffset;
-            $shortcodes[] = $this->parseSingle($match[0], $offset);
+            $shortcodes[] = $this->parseSingle($match, $offset);
         }
 
         return $shortcodes;
