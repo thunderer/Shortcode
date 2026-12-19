@@ -2,6 +2,7 @@
 namespace Thunder\Shortcode\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 use Thunder\Shortcode\Syntax\Syntax;
 use Thunder\Shortcode\Syntax\CommonSyntax;
 use Thunder\Shortcode\Syntax\SyntaxBuilder;
@@ -10,7 +11,7 @@ use Thunder\Shortcode\Syntax\SyntaxInterface;
 /**
  * @author Tomasz Kowalczyk <tomasz@kowalczyk.cc>
  */
-final class SyntaxTest extends AbstractTestCase
+final class SyntaxTest extends TestCase
 {
     /**
      * @dataProvider provideSyntaxes

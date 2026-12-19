@@ -4,6 +4,7 @@ namespace Thunder\Shortcode\Tests;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\TestCase;
 use Thunder\Shortcode\HandlerContainer\HandlerContainer;
 use Thunder\Shortcode\Parser\RegularParser;
 use Thunder\Shortcode\Parser\StackParser;
@@ -19,7 +20,7 @@ use Thunder\Shortcode\Syntax\Syntax;
 /**
  * @author Tomasz Kowalczyk <tomasz@kowalczyk.cc>
  */
-final class ParserTest extends AbstractTestCase
+final class ParserTest extends TestCase
 {
     public function testParsersCountOffsetsInCharacters()
     {
@@ -77,14 +78,14 @@ final class ParserTest extends AbstractTestCase
     public function testStackParserExceptionOnInvalidUtf8()
     {
         $parser = new StackParser();
-        $this->willThrowException('RuntimeException');
+        $this->expectException('RuntimeException');
         $parser->parse("[a]\xff[/a]");
     }
 
     public function testHybridParserExceptionOnInvalidUtf8()
     {
         $parser = new HybridParser();
-        $this->willThrowException('RuntimeException');
+        $this->expectException('RuntimeException');
         $parser->parse("[a]\xff[/a]");
     }
 
@@ -559,7 +560,7 @@ final class ParserTest extends AbstractTestCase
 
     public function testWordpressInvalidNamesException()
     {
-        $this->willThrowException('InvalidArgumentException');
+        $this->expectException('InvalidArgumentException');
         WordpressParser::createFromNames(array('string', new \stdClass()));
     }
 

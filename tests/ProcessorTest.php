@@ -2,6 +2,7 @@
 namespace Thunder\Shortcode\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 use Thunder\Shortcode\Event\FilterShortcodesEvent;
 use Thunder\Shortcode\EventContainer\EventContainer;
 use Thunder\Shortcode\Events;
@@ -32,7 +33,7 @@ use Thunder\Shortcode\Tests\Fake\ReverseShortcode;
 /**
  * @author Tomasz Kowalczyk <tomasz@kowalczyk.cc>
  */
-final class ProcessorTest extends AbstractTestCase
+final class ProcessorTest extends TestCase
 {
     private function getHandlers()
     {
@@ -383,28 +384,28 @@ final class ProcessorTest extends AbstractTestCase
     public function testExceptionOnInvalidRecursionDepth()
     {
         $processor = new Processor(new RegularParser(), new HandlerContainer());
-        $this->willThrowException('InvalidArgumentException');
+        $this->expectException('InvalidArgumentException');
         $processor->withRecursionDepth(new \stdClass());
     }
 
     public function testExceptionOnInvalidMaxIterations()
     {
         $processor = new Processor(new RegularParser(), new HandlerContainer());
-        $this->willThrowException('InvalidArgumentException');
+        $this->expectException('InvalidArgumentException');
         $processor->withMaxIterations(new \stdClass());
     }
 
     public function testExceptionOnInvalidAutoProcessFlag()
     {
         $processor = new Processor(new RegularParser(), new HandlerContainer());
-        $this->willThrowException('InvalidArgumentException');
+        $this->expectException('InvalidArgumentException');
         $processor->withAutoProcessContent(new \stdClass());
     }
 
     public function testExceptionOnZeroMaxIterations()
     {
         $processor = new Processor(new RegularParser(), new HandlerContainer());
-        $this->willThrowException('InvalidArgumentException');
+        $this->expectException('InvalidArgumentException');
         $processor->withMaxIterations(0);
     }
 

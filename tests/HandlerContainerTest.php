@@ -1,6 +1,7 @@
 <?php
 namespace Thunder\Shortcode\Tests;
 
+use PHPUnit\Framework\TestCase;
 use Thunder\Shortcode\HandlerContainer\HandlerContainer;
 use Thunder\Shortcode\HandlerContainer\ImmutableHandlerContainer;
 use Thunder\Shortcode\Shortcode\ShortcodeInterface;
@@ -8,13 +9,13 @@ use Thunder\Shortcode\Shortcode\ShortcodeInterface;
 /**
  * @author Tomasz Kowalczyk <tomasz@kowalczyk.cc>
  */
-final class HandlerContainerTest extends AbstractTestCase
+final class HandlerContainerTest extends TestCase
 {
     public function testExceptionOnDuplicateHandler()
     {
         $handlers = new HandlerContainer();
         $handlers->add('name', function () {});
-        $this->willThrowException('RuntimeException');
+        $this->expectException('RuntimeException');
         $handlers->add('name', function () {});
     }
 
@@ -31,7 +32,7 @@ final class HandlerContainerTest extends AbstractTestCase
     public function testRemoveException()
     {
         $handlers = new HandlerContainer();
-        $this->willThrowException('RuntimeException');
+        $this->expectException('RuntimeException');
         $handlers->remove('code');
     }
 
@@ -59,7 +60,7 @@ final class HandlerContainerTest extends AbstractTestCase
     public function testInvalidHandler()
     {
         $handlers = new HandlerContainer();
-        $this->willThrowException('RuntimeException');
+        $this->expectException('RuntimeException');
         $handlers->add('invalid', new \stdClass());
     }
 
@@ -81,14 +82,14 @@ final class HandlerContainerTest extends AbstractTestCase
     public function testExceptionOnInvalidDefaultHandler()
     {
         $handlers = new HandlerContainer();
-        $this->willThrowException('RuntimeException');
+        $this->expectException('RuntimeException');
         $handlers->setDefault('not callable at all');
     }
 
     public function testExceptionIfAliasingNonExistentHandler()
     {
         $handlers = new HandlerContainer();
-        $this->willThrowException('RuntimeException');
+        $this->expectException('RuntimeException');
         $handlers->addAlias('m', 'missing');
     }
 

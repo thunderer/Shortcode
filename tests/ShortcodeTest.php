@@ -2,6 +2,7 @@
 namespace Thunder\Shortcode\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 use Thunder\Shortcode\HandlerContainer\HandlerContainer;
 use Thunder\Shortcode\Parser\RegexParser;
 use Thunder\Shortcode\Processor\Processor;
@@ -14,7 +15,7 @@ use Thunder\Shortcode\Shortcode\Shortcode;
 /**
  * @author Tomasz Kowalczyk <tomasz@kowalczyk.cc>
  */
-final class ShortcodeTest extends AbstractTestCase
+final class ShortcodeTest extends TestCase
 {
     /**
      * @dataProvider provideShortcodes
@@ -133,7 +134,7 @@ final class ShortcodeTest extends AbstractTestCase
 
     public function testShortcodeEmptyNameException()
     {
-        $this->willThrowException('InvalidArgumentException');
+        $this->expectException('InvalidArgumentException');
         new Shortcode('', array(), null);
     }
 }

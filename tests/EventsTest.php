@@ -1,6 +1,7 @@
 <?php
 namespace Thunder\Shortcode\Tests;
 
+use PHPUnit\Framework\TestCase;
 use Thunder\Shortcode\Event\ReplaceShortcodesEvent;
 use Thunder\Shortcode\EventContainer\EventContainer;
 use Thunder\Shortcode\EventHandler\FilterRawEventHandler;
@@ -16,7 +17,7 @@ use Thunder\Shortcode\Shortcode\ShortcodeInterface;
 /**
  * @author Tomasz Kowalczyk <tomasz@kowalczyk.cc>
  */
-final class EventsTest extends AbstractTestCase
+final class EventsTest extends TestCase
 {
     public function testRaw()
     {
@@ -48,13 +49,13 @@ final class EventsTest extends AbstractTestCase
 
     public function testExceptionOnInvalidFilterShortcodesParent()
     {
-        $this->willThrowException('LogicException');
+        $this->expectException('LogicException');
         new \Thunder\Shortcode\Event\FilterShortcodesEvent(array(), new \stdClass());
     }
 
     public function testExceptionOnInvalidReplaceShortcodesShortcode()
     {
-        $this->willThrowException('LogicException');
+        $this->expectException('LogicException');
         new ReplaceShortcodesEvent('text', array(), new \stdClass());
     }
 
@@ -100,19 +101,19 @@ final class EventsTest extends AbstractTestCase
     public function testExceptionOnHandlerForUnknownEvent()
     {
         $events = new EventContainer();
-        $this->willThrowException('InvalidArgumentException');
+        $this->expectException('InvalidArgumentException');
         $events->addListener('invalid', function() {});
     }
 
     public function testInvalidFilterRawShortcodesNames()
     {
-        $this->willThrowException('InvalidArgumentException');
+        $this->expectException('InvalidArgumentException');
         new FilterRawEventHandler(array(new \stdClass()));
     }
 
     public function testInvalidReplaceJoinNames()
     {
-        $this->willThrowException('InvalidArgumentException');
+        $this->expectException('InvalidArgumentException');
         new ReplaceJoinEventHandler(array(new \stdClass()));
     }
 }

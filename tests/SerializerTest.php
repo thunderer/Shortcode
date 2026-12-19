@@ -2,6 +2,7 @@
 namespace Thunder\Shortcode\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 use Thunder\Shortcode\Serializer\JsonSerializer;
 use Thunder\Shortcode\Serializer\SerializerInterface;
 use Thunder\Shortcode\Serializer\TextSerializer;
@@ -14,7 +15,7 @@ use Thunder\Shortcode\Shortcode\ShortcodeInterface;
 /**
  * @author Tomasz Kowalczyk <tomasz@kowalczyk.cc>
  */
-final class SerializerTest extends AbstractTestCase
+final class SerializerTest extends TestCase
 {
     /**
      * @dataProvider provideShortcodes
@@ -95,7 +96,7 @@ final class SerializerTest extends AbstractTestCase
     #[DataProvider('provideExceptions')]
     public function testSerializerExceptions(SerializerInterface $serializer, $value, $exceptionClass)
     {
-        $this->willThrowException($exceptionClass);
+        $this->expectException($exceptionClass);
         $serializer->unserialize($value);
     }
 
@@ -136,7 +137,7 @@ final class SerializerTest extends AbstractTestCase
 
     public function testExceptionOnInvalidTextSerializerSyntax()
     {
-        $this->willThrowException('LogicException');
+        $this->expectException('LogicException');
         new TextSerializer(new \stdClass());
     }
 

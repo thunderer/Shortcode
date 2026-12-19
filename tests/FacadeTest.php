@@ -2,6 +2,7 @@
 namespace Thunder\Shortcode\Tests;
 
 use Composer\InstalledVersions;
+use PHPUnit\Framework\TestCase;
 use Thunder\Shortcode\EventHandler\FilterRawEventHandler;
 use Thunder\Shortcode\Events;
 use Thunder\Shortcode\HandlerContainer\HandlerContainer;
@@ -14,7 +15,7 @@ use Thunder\Shortcode\Syntax\CommonSyntax;
 /**
  * @author Tomasz Kowalczyk <tomasz@kowalczyk.cc>
  */
-final class FacadeTest extends AbstractTestCase
+final class FacadeTest extends TestCase
 {
     public function testFacade()
     {
@@ -93,14 +94,14 @@ EOF;
 
     public function testInvalidSerializationFormatException()
     {
-        $this->willThrowException('InvalidArgumentException');
+        $this->expectException('InvalidArgumentException');
         $facade = new ShortcodeFacade();
         $facade->serialize(new Shortcode('name', array(), null), 'invalid');
     }
 
     public function testInvalidUnserializationFormatException()
     {
-        $this->willThrowException('InvalidArgumentException');
+        $this->expectException('InvalidArgumentException');
         $facade = new ShortcodeFacade();
         $facade->unserialize('[c]', 'invalid');
     }
