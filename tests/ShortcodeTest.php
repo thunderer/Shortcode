@@ -21,7 +21,7 @@ final class ShortcodeTest extends TestCase
      * @dataProvider provideShortcodes
      */
     #[DataProvider('provideShortcodes')]
-    public function testShortcode($expected, $name, array $args, $content)
+    public function testShortcode($expected, $name, array $args, $content): void
     {
         $s = new Shortcode($name, $args, $content);
         $textSerializer = new TextSerializer();
@@ -34,7 +34,7 @@ final class ShortcodeTest extends TestCase
         static::assertTrue($s->hasParameters());
     }
 
-    public function testNumericParameterName()
+    public function testNumericParameterName(): void
     {
         $s = new Shortcode('x', ['5' => null], null);
 
@@ -52,7 +52,7 @@ final class ShortcodeTest extends TestCase
         ];
     }
 
-    public function testObject()
+    public function testObject(): void
     {
         $shortcode = new Shortcode('random', ['arg' => 'value', 'none' => null], 'something');
 
@@ -66,7 +66,7 @@ final class ShortcodeTest extends TestCase
         static::assertNotSame($shortcode, $shortcode->withContent('x'));
     }
 
-    public function testProcessedShortcode()
+    public function testProcessedShortcode(): void
     {
         $processor = new Processor(new RegexParser(), new HandlerContainer());
 
@@ -99,7 +99,7 @@ final class ShortcodeTest extends TestCase
         static::assertSame($processor, $processed->getProcessor());
     }
 
-    public function testProcessedShortcodeParents()
+    public function testProcessedShortcodeParents(): void
     {
         $context = new ProcessorContext();
         $context->shortcode = new Shortcode('p1', [], null);
@@ -125,7 +125,7 @@ final class ShortcodeTest extends TestCase
         static::assertFalse($p3->hasAncestor('p4'));
     }
 
-    public function testParsedShortcode()
+    public function testParsedShortcode(): void
     {
         $shortcode = new ParsedShortcode(new Shortcode('name', ['arg' => 'val'], 'content'), 'text', 12);
 
@@ -140,7 +140,7 @@ final class ShortcodeTest extends TestCase
         static::assertSame('another', $shortcode->withContent('another')->getContent());
     }
 
-    public function testShortcodeEmptyNameException()
+    public function testShortcodeEmptyNameException(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         new Shortcode('', [], null);

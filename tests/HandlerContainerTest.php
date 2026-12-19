@@ -11,7 +11,7 @@ use Thunder\Shortcode\Shortcode\ShortcodeInterface;
  */
 final class HandlerContainerTest extends TestCase
 {
-    public function testExceptionOnDuplicateHandler()
+    public function testExceptionOnDuplicateHandler(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('name', function () {});
@@ -19,7 +19,7 @@ final class HandlerContainerTest extends TestCase
         $handlers->add('name', function () {});
     }
 
-    public function testRemove()
+    public function testRemove(): void
     {
         $handlers = new HandlerContainer();
         static::assertFalse($handlers->has('code'));
@@ -29,14 +29,14 @@ final class HandlerContainerTest extends TestCase
         static::assertFalse($handlers->has('code'));
     }
 
-    public function testRemoveException()
+    public function testRemoveException(): void
     {
         $handlers = new HandlerContainer();
         $this->expectException(\RuntimeException::class);
         $handlers->remove('code');
     }
 
-    public function testNames()
+    public function testNames(): void
     {
         $handlers = new HandlerContainer();
         static::assertEmpty($handlers->getNames());
@@ -46,7 +46,7 @@ final class HandlerContainerTest extends TestCase
         static::assertSame(['code', 'c'], $handlers->getNames());
     }
 
-    public function testHandlerContainer()
+    public function testHandlerContainer(): void
     {
         $x = function () {};
 
@@ -57,14 +57,14 @@ final class HandlerContainerTest extends TestCase
         static::assertSame($x, $handler->get('x'));
     }
 
-    public function testInvalidHandler()
+    public function testInvalidHandler(): void
     {
         $handlers = new HandlerContainer();
         $this->expectException(\TypeError::class);
         $handlers->add('invalid', new \stdClass());
     }
 
-    public function testDefaultHandler()
+    public function testDefaultHandler(): void
     {
         $handlers = new HandlerContainer();
         static::assertNull($handlers->get('missing'));
@@ -73,27 +73,27 @@ final class HandlerContainerTest extends TestCase
         static::assertNotNull($handlers->get('missing'));
     }
 
-    public function testSetDefaultReturnsContainer()
+    public function testSetDefaultReturnsContainer(): void
     {
         $handlers = new HandlerContainer();
         static::assertSame($handlers, $handlers->setDefault(function () {}));
     }
 
-    public function testExceptionOnInvalidDefaultHandler()
+    public function testExceptionOnInvalidDefaultHandler(): void
     {
         $handlers = new HandlerContainer();
         $this->expectException(\TypeError::class);
         $handlers->setDefault('not callable at all');
     }
 
-    public function testExceptionIfAliasingNonExistentHandler()
+    public function testExceptionIfAliasingNonExistentHandler(): void
     {
         $handlers = new HandlerContainer();
         $this->expectException(\RuntimeException::class);
         $handlers->addAlias('m', 'missing');
     }
 
-    public function testImmutableHandlerContainer()
+    public function testImmutableHandlerContainer(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('code', function () {});

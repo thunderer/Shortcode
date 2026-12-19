@@ -18,7 +18,7 @@ use Thunder\Shortcode\Syntax\CommonSyntax;
  */
 final class FacadeTest extends TestCase
 {
-    public function testFacade()
+    public function testFacade(): void
     {
         $handlers = new HandlerContainer();
         $handlers
@@ -37,7 +37,7 @@ final class FacadeTest extends TestCase
         $this->assertInstanceOf(ParsedShortcodeInterface::class, $shortcodes[0]);
     }
 
-    public function testFacadeEvents()
+    public function testFacadeEvents(): void
     {
         $facade = new ShortcodeFacade();
         $facade->addHandler('n', function (ShortcodeInterface $s) { return $s->getName(); });
@@ -46,7 +46,7 @@ final class FacadeTest extends TestCase
         $this->assertSame('[raw] [n] [/raw]', $facade->process('[raw] [n] [/raw]'));
     }
 
-    public function testSerialization()
+    public function testSerialization(): void
     {
         $facade = new ShortcodeFacade();
 
@@ -93,14 +93,14 @@ EOF;
         $this->assertSame('c', $facade->unserialize($xml, 'xml')->getName());
     }
 
-    public function testInvalidSerializationFormatException()
+    public function testInvalidSerializationFormatException(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $facade = new ShortcodeFacade();
         $facade->serialize(new Shortcode('name', [], null), 'invalid');
     }
 
-    public function testInvalidUnserializationFormatException()
+    public function testInvalidUnserializationFormatException(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $facade = new ShortcodeFacade();

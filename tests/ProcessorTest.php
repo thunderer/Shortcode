@@ -53,7 +53,7 @@ final class ProcessorTest extends TestCase
         return $handlers;
     }
 
-    public function testReplaceWithoutContentOffset()
+    public function testReplaceWithoutContentOffset(): void
     {
         $text = ' [x value=" [name]yyy[/name] "] [name]yyy[/name] [/x] ';
         $result = ' [x value=" [name]yyy[/name] "] name [/x] ';
@@ -70,7 +70,7 @@ final class ProcessorTest extends TestCase
      * @dataProvider provideTexts
      */
     #[DataProvider('provideTexts')]
-    public function testProcessorProcess($text, $result)
+    public function testProcessorProcess($text, $result): void
     {
         $processor = new Processor(new RegexParser(), $this->getHandlers());
 
@@ -100,7 +100,7 @@ final class ProcessorTest extends TestCase
             ];
     }
 
-    public function testProcessorParentContext()
+    public function testProcessorParentContext(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('outer', function (ProcessedShortcode $s) {
@@ -119,7 +119,7 @@ final class ProcessorTest extends TestCase
         static::assertSame($result.$result, $processor->process($text.$text));
     }
 
-    public function testReplacesLongerThanInputText()
+    public function testReplacesLongerThanInputText(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('x', function() { return '<length>'; });
@@ -128,7 +128,7 @@ final class ProcessorTest extends TestCase
         static::assertSame('<length><length><length>', $processor->process('[x][x][x]'));
     }
 
-    public function testReplacesAroundMultibyteText()
+    public function testReplacesAroundMultibyteText(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('a', function(ShortcodeInterface $s) { return '<'.$s->getContent().'>'; });
@@ -146,7 +146,7 @@ final class ProcessorTest extends TestCase
      * @dataProvider provideShortcodesFromListener
      */
     #[DataProvider('provideShortcodesFromListener')]
-    public function testReplacesShortcodesFromListener($text, array $shortcodes, $result)
+    public function testReplacesShortcodesFromListener($text, array $shortcodes, $result): void
     {
         static::assertSame($result, $this->processShortcodesFromListener($text, $shortcodes));
     }
@@ -174,7 +174,7 @@ final class ProcessorTest extends TestCase
      * @dataProvider provideInvalidUtf8ShortcodesFromListener
      */
     #[DataProvider('provideInvalidUtf8ShortcodesFromListener')]
-    public function testReplacesInvalidUtf8ShortcodesFromListener($text, array $shortcodes, $walkResult, $decodeResult)
+    public function testReplacesInvalidUtf8ShortcodesFromListener($text, array $shortcodes, $walkResult, $decodeResult): void
     {
         $result = "\xe2A" === mb_substr("\xe2A", 0, 1, 'utf-8') ? $walkResult : $decodeResult;
 
@@ -206,7 +206,7 @@ final class ProcessorTest extends TestCase
         return $processor->withEventContainer($events)->process($text);
     }
 
-    public function testProcessorWithoutRecursion()
+    public function testProcessorWithoutRecursion(): void
     {
         $processor = new Processor(new RegexParser(), $this->getHandlers());
         $text = 'x [content]a-[name][/name]-b[/content] y';
@@ -214,7 +214,7 @@ final class ProcessorTest extends TestCase
         static::assertSame('x a-[name][/name]-b y', $processor->withRecursionDepth(0)->process($text));
     }
 
-    public function testProcessContentIfHasChildHandlerButNotParent()
+    public function testProcessContentIfHasChildHandlerButNotParent(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('valid', function (ShortcodeInterface $s) { return $s->getName(); });
@@ -226,7 +226,7 @@ final class ProcessorTest extends TestCase
         static::assertSame('x [invalid   ] [valid /] [/invalid] y', $processor->withAutoProcessContent(false)->process($text));
     }
 
-    public function testProcessorWithoutContentAutoProcessing()
+    public function testProcessorWithoutContentAutoProcessing(): void
     {
         $processor = new Processor(new RegexParser(), $this->getHandlers());
         $text = 'x [content]a-[name][/name]-b[/content] y';
@@ -234,7 +234,7 @@ final class ProcessorTest extends TestCase
         static::assertSame('x a-[name][/name]-b y', $processor->withAutoProcessContent(false)->process($text));
     }
 
-    public function testProcessorShortcodePositions()
+    public function testProcessorShortcodePositions(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('p', function (ProcessedShortcode $s) { return $s->getPosition(); });
@@ -251,7 +251,7 @@ final class ProcessorTest extends TestCase
      * @dataProvider provideBuiltInTests
      */
     #[DataProvider('provideBuiltInTests')]
-    public function testBuiltInHandlers($text, $result)
+    public function testBuiltInHandlers($text, $result): void
     {
         $handlers = new HandlerContainer();
         $handlers
@@ -298,7 +298,7 @@ final class ProcessorTest extends TestCase
         ];
     }
 
-    public function testProcessorKeepsMultibyteTextAroundShortcodes()
+    public function testProcessorKeepsMultibyteTextAroundShortcodes(): void
     {
         $parsers = [
             new RegularParser(),
@@ -316,7 +316,7 @@ final class ProcessorTest extends TestCase
         }
     }
 
-    public function testBaseOffsetCountsCharacters()
+    public function testBaseOffsetCountsCharacters(): void
     {
         $handlers = $this->getHandlers();
         $handlers->add('offset', function (ProcessedShortcode $s) { return (string)$s->getBaseOffset(); });
@@ -327,7 +327,7 @@ final class ProcessorTest extends TestCase
         }
     }
 
-    public function testProcessorDeclare()
+    public function testProcessorDeclare(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('declare', function (ProcessedShortcode $s) use ($handlers) {
@@ -348,7 +348,7 @@ final class ProcessorTest extends TestCase
             ')));
     }
 
-    public function testBaseOffset()
+    public function testBaseOffset(): void
     {
         $handlers = new HandlerContainer();
         $handlers->setDefault(function(ProcessedShortcode $s) {
@@ -359,7 +359,7 @@ final class ProcessorTest extends TestCase
         static::assertSame('[0][3] ’[8][11]’ [20]', $processor->process('[a][b] ’[c][d]’ [/b][e]'));
     }
 
-    public function testProcessorIterative()
+    public function testProcessorIterative(): void
     {
         $handlers = new HandlerContainer();
         $handlers
@@ -381,42 +381,42 @@ final class ProcessorTest extends TestCase
         static::assertSame('x abcde y', $processor->process('x [c]a[d]b[e]c[/e]d[/d]e[/c] y'));
     }
 
-    public function testExceptionOnInvalidRecursionDepth()
+    public function testExceptionOnInvalidRecursionDepth(): void
     {
         $processor = new Processor(new RegularParser(), new HandlerContainer());
         $this->expectException(\TypeError::class);
         $processor->withRecursionDepth(new \stdClass());
     }
 
-    public function testExceptionOnInvalidMaxIterations()
+    public function testExceptionOnInvalidMaxIterations(): void
     {
         $processor = new Processor(new RegularParser(), new HandlerContainer());
         $this->expectException(\TypeError::class);
         $processor->withMaxIterations(new \stdClass());
     }
 
-    public function testExceptionOnInvalidAutoProcessFlag()
+    public function testExceptionOnInvalidAutoProcessFlag(): void
     {
         $processor = new Processor(new RegularParser(), new HandlerContainer());
         $this->expectException(\TypeError::class);
         $processor->withAutoProcessContent(new \stdClass());
     }
 
-    public function testExceptionOnNegativeRecursionDepth()
+    public function testExceptionOnNegativeRecursionDepth(): void
     {
         $processor = new Processor(new RegularParser(), new HandlerContainer());
         $this->expectException(\InvalidArgumentException::class);
         $processor->withRecursionDepth(-1);
     }
 
-    public function testExceptionOnZeroMaxIterations()
+    public function testExceptionOnZeroMaxIterations(): void
     {
         $processor = new Processor(new RegularParser(), new HandlerContainer());
         $this->expectException(\InvalidArgumentException::class);
         $processor->withMaxIterations(0);
     }
 
-    public function testProcessorWithersReturnNewInstance()
+    public function testProcessorWithersReturnNewInstance(): void
     {
         $processor = new Processor(new RegularParser(), new HandlerContainer());
 
@@ -426,7 +426,7 @@ final class ProcessorTest extends TestCase
         static::assertNotSame($processor, $processor->withEventContainer(new \Thunder\Shortcode\EventContainer\EventContainer()));
     }
 
-    public function testIterationsStopWhenTextDoesNotChange()
+    public function testIterationsStopWhenTextDoesNotChange(): void
     {
         $calls = 0;
         $handlers = new HandlerContainer();
@@ -438,7 +438,7 @@ final class ProcessorTest extends TestCase
         static::assertSame(1, $calls);
     }
 
-    public function testDefaultHandler()
+    public function testDefaultHandler(): void
     {
         $handlers = new HandlerContainer();
         $handlers->setDefault(function (ShortcodeInterface $s) { return $s->getName(); });
@@ -447,7 +447,7 @@ final class ProcessorTest extends TestCase
         static::assertSame('namerandom', $processor->process('[name][other][/name][random]'));
     }
 
-    public function testStripOuter()
+    public function testStripOuter(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('q', function(ShortcodeInterface $s) {
@@ -468,7 +468,7 @@ final class ProcessorTest extends TestCase
         static::assertSame('x ab c y', $processor->process('x [p] [q]a[/q] [q]b [q]c[/q][/q] [/p] y'));
     }
 
-    public function testOriginalContent()
+    public function testOriginalContent(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('p', function(ProcessedShortcode $s) { return $s->getTextContent(); });
@@ -478,7 +478,7 @@ final class ProcessorTest extends TestCase
         static::assertSame('x  [q]a[/q] [q]b[/q]  y', $processor->process('x [p] [q]a[/q] [q]b[/q] [/p] y'));
     }
 
-    public function testMultipleParent()
+    public function testMultipleParent(): void
     {
         $parents = 0;
         $handlers = new HandlerContainer();
@@ -490,7 +490,7 @@ final class ProcessorTest extends TestCase
         static::assertSame(3, $parents);
     }
 
-    public function testPreventInfiniteLoop()
+    public function testPreventInfiniteLoop(): void
     {
         $handlers = new HandlerContainer();
         $handlers
@@ -505,7 +505,7 @@ final class ProcessorTest extends TestCase
         static::assertSame('[self]', $processor->process('[random]'));
     }
 
-    public function testValidProcessAfterHandlerRemoval()
+    public function testValidProcessAfterHandlerRemoval(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('name', function(ShortcodeInterface $s) { return $s->getName(); });
@@ -518,7 +518,7 @@ final class ProcessorTest extends TestCase
         static::assertSame('[name]', $processor->process('[name]'));
     }
 
-    public function testProcessorStartsIterationNumberAtOne()
+    public function testProcessorStartsIterationNumberAtOne(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('n', function(ShortcodeInterface $s) { return (string)$s->getIterationNumber(); });

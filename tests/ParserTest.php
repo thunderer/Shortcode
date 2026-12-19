@@ -22,7 +22,7 @@ use Thunder\Shortcode\Syntax\Syntax;
  */
 final class ParserTest extends TestCase
 {
-    public function testParsersCountOffsetsInCharacters()
+    public function testParsersCountOffsetsInCharacters(): void
     {
         foreach([new RegularParser(), new StackParser(), new HybridParser()] as $parser) {
             $this->assertShortcodes($parser->parse('żż[a]x[/a]'), [
@@ -31,7 +31,7 @@ final class ParserTest extends TestCase
         }
     }
 
-    public function testParsersWithRegexSpecialCharactersInSyntax()
+    public function testParsersWithRegexSpecialCharactersInSyntax(): void
     {
         $syntax = new Syntax('[', ']', '.', '*', '|');
         foreach([new RegularParser($syntax), new StackParser($syntax), new HybridParser($syntax), new RegexParser($syntax)] as $parser) {
@@ -41,7 +41,7 @@ final class ParserTest extends TestCase
         }
     }
 
-    public function testWordpressParserLowercasesParameterNames()
+    public function testWordpressParserLowercasesParameterNames(): void
     {
         $parser = new WordpressParser();
         $shortcodes = $parser->parse('[a FOO="x" Bar=y]');
@@ -49,7 +49,7 @@ final class ParserTest extends TestCase
         $this->assertSame(['foo' => 'x', 'bar' => 'y'], $shortcodes[0]->getParameters());
     }
 
-    public function testWordpressParserWithInvalidUtf8Parameters()
+    public function testWordpressParserWithInvalidUtf8Parameters(): void
     {
         $parser = new WordpressParser();
 
@@ -58,7 +58,7 @@ final class ParserTest extends TestCase
         ]);
     }
 
-    public function testWordpressParserQuotesNames()
+    public function testWordpressParserQuotesNames(): void
     {
         $parser = WordpressParser::createFromNames(['a.b']);
 
@@ -66,7 +66,7 @@ final class ParserTest extends TestCase
         $this->assertCount(0, $parser->parse('[axb]'));
     }
 
-    public function testExceptionOnInvalidParserSyntax()
+    public function testExceptionOnInvalidParserSyntax(): void
     {
         $classes = [
             RegularParser::class,
@@ -84,14 +84,14 @@ final class ParserTest extends TestCase
         }
     }
 
-    public function testStackParserExceptionOnInvalidUtf8()
+    public function testStackParserExceptionOnInvalidUtf8(): void
     {
         $parser = new StackParser();
         $this->expectException(\RuntimeException::class);
         $parser->parse("[a]\xff[/a]");
     }
 
-    public function testHybridParserExceptionOnInvalidUtf8()
+    public function testHybridParserExceptionOnInvalidUtf8(): void
     {
         $parser = new HybridParser();
         $this->expectException(\RuntimeException::class);
@@ -106,12 +106,12 @@ final class ParserTest extends TestCase
      * @dataProvider provideShortcodes
      */
     #[DataProvider('provideShortcodes')]
-    public function testParser(ParserInterface $parser, $code, array $expected)
+    public function testParser(ParserInterface $parser, $code, array $expected): void
     {
         $this->assertShortcodes($parser->parse($code), $expected);
     }
 
-    public function testParsersEndValuesAtSyntaxSeparator()
+    public function testParsersEndValuesAtSyntaxSeparator(): void
     {
         $syntax = new Syntax('@', '#', '!', '&', '~');
         foreach([new RegexParser($syntax), new RegularParser($syntax), new StackParser($syntax), new HybridParser($syntax)] as $parser) {
@@ -135,7 +135,7 @@ final class ParserTest extends TestCase
         }
     }
 
-    public function testParsersHandleLongRunsOfEscapes()
+    public function testParsersHandleLongRunsOfEscapes(): void
     {
         $value = str_repeat('a\\x', 9000);
         $text = '[a k='.$value.']x[/a] [b /]';
@@ -368,7 +368,7 @@ final class ParserTest extends TestCase
         return $result;
     }
 
-    public function testStackParserMatchesRegularParserOnUnbalancedTags()
+    public function testStackParserMatchesRegularParserOnUnbalancedTags(): void
     {
         $inputs = [
             '[/x][a][/b]x[/a][/a][/c]',
@@ -393,7 +393,7 @@ final class ParserTest extends TestCase
         }
     }
 
-    public function testIssue77()
+    public function testIssue77(): void
     {
         // StackParser must reproduce RegularParser's backtracking behaviour exactly
         foreach([new RegularParser(), new StackParser(), new HybridParser()] as $parser) {
@@ -409,7 +409,7 @@ final class ParserTest extends TestCase
         }
     }
 
-    public function testParameterNamedZero()
+    public function testParameterNamedZero(): void
     {
         foreach([new RegularParser(), new StackParser(), new HybridParser()] as $parser) {
             $this->assertShortcodes($parser->parse('[a 0=1][a 0][a x=1 0=2][a 0\\b=1]'), []);
@@ -424,7 +424,7 @@ final class ParserTest extends TestCase
         }
     }
 
-    public function testStackParserSkipsEscapedTags()
+    public function testStackParserSkipsEscapedTags(): void
     {
         foreach([new RegularParser(), new StackParser(), new HybridParser()] as $parser) {
             $this->assertShortcodes($parser->parse('\\[a] [b]'), [
@@ -441,7 +441,7 @@ final class ParserTest extends TestCase
      * @dataProvider provideRunsOfOpeningTags
      */
     #[DataProvider('provideRunsOfOpeningTags')]
-    public function testParsersFindTagsInsideRunsOfOpeningTags(ParserInterface $parser, $code, array $expected)
+    public function testParsersFindTagsInsideRunsOfOpeningTags(ParserInterface $parser, $code, array $expected): void
     {
         $this->assertShortcodes($parser->parse($code), $expected);
     }
@@ -488,7 +488,7 @@ final class ParserTest extends TestCase
         return $result;
     }
 
-    public function testIssue119()
+    public function testIssue119(): void
     {
         $cases = [
             '[a k="\"y"]inner[/a]' => new ParsedShortcode(new Shortcode('a', ['k' => '\"y'], 'inner', null), '[a k="\"y"]inner[/a]', 0),
@@ -509,7 +509,7 @@ final class ParserTest extends TestCase
         }
     }
 
-    public function testRegularParserRestoresXdebugNestingLevelOnException()
+    public function testRegularParserRestoresXdebugNestingLevelOnException(): void
     {
         $level = ini_get('xdebug.max_nesting_level');
         $parser = new RegularParser();
@@ -525,7 +525,7 @@ final class ParserTest extends TestCase
         $this->assertSame($level, ini_get('xdebug.max_nesting_level'));
     }
 
-    public function testWordPress()
+    public function testWordPress(): void
     {
         $parser = new WordpressParser();
 
@@ -556,7 +556,7 @@ final class ParserTest extends TestCase
         ]);
     }
 
-    public function testParsersHandleLongUnbrokenText()
+    public function testParsersHandleLongUnbrokenText(): void
     {
         $text = '[a]x[/a] '.str_repeat('Q', 50000).' [b /]';
         foreach([new RegularParser(), new StackParser(), new HybridParser(), new RegexParser(), new WordpressParser()] as $parser) {
@@ -567,13 +567,13 @@ final class ParserTest extends TestCase
         }
     }
 
-    public function testWordpressInvalidNamesException()
+    public function testWordpressInvalidNamesException(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         WordpressParser::createFromNames(['string', new \stdClass()]);
     }
 
-    public function testInstances()
+    public function testInstances(): void
     {
         static::assertInstanceOf(WordpressParser::class, new WordpressParser());
         static::assertInstanceOf(StackParser::class, new StackParser());
@@ -581,7 +581,7 @@ final class ParserTest extends TestCase
         static::assertInstanceOf(RegularParser::class, new RegularParser());
     }
 
-    public function testHybridParserAliasesStackParser()
+    public function testHybridParserAliasesStackParser(): void
     {
         static::assertSame(StackParser::class, get_class(new \Thunder\Shortcode\Parser\HybridParser()));
         static::assertInstanceOf(HybridParser::class, new StackParser());
@@ -593,13 +593,13 @@ final class ParserTest extends TestCase
      */
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function testHybridParserLoadsStackParser()
+    public function testHybridParserLoadsStackParser(): void
     {
         static::assertFalse(class_exists(StackParser::class, false));
         static::assertInstanceOf(StackParser::class, new \Thunder\Shortcode\Parser\HybridParser());
     }
 
-    public function testParsersEndNamesAtSyntaxTokens()
+    public function testParsersEndNamesAtSyntaxTokens(): void
     {
         $syntax = new Syntax('(', ')', '*', '=', '"');
         foreach([new RegularParser($syntax), new StackParser($syntax), new HybridParser($syntax)] as $parser) {
@@ -610,7 +610,7 @@ final class ParserTest extends TestCase
         }
     }
 
-    public function testRegexParserCountsCharacterOffsetsWithCustomSyntax()
+    public function testRegexParserCountsCharacterOffsetsWithCustomSyntax(): void
     {
         $parser = new RegexParser(new Syntax('(', ')', '/', '=', '"'));
         $this->assertShortcodes($parser->parse('ż (a)'), [
@@ -618,7 +618,7 @@ final class ParserTest extends TestCase
         ]);
     }
 
-    public function testRegexParserParameterValues()
+    public function testRegexParserParameterValues(): void
     {
         $parser = new RegexParser();
         $this->assertShortcodes($parser->parse('[a k=a/b]'), [

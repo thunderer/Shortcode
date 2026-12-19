@@ -17,7 +17,7 @@ final class SyntaxTest extends TestCase
      * @dataProvider provideSyntaxes
      */
     #[DataProvider('provideSyntaxes')]
-    public function testSyntax(SyntaxInterface $syntax, $open, $close, $slash, $parameter, $value)
+    public function testSyntax(SyntaxInterface $syntax, $open, $close, $slash, $parameter, $value): void
     {
         static::assertSame($open, $syntax->getOpeningTag());
         static::assertSame($close, $syntax->getClosingTag());
@@ -39,7 +39,7 @@ final class SyntaxTest extends TestCase
      * Note: do not merge this test with data provider above, code coverage
      * does not understand this and marks builder class as untested.
      */
-    public function testBuilder()
+    public function testBuilder(): void
     {
         $builder = new SyntaxBuilder();
         $this->testSyntax($builder->getSyntax(), '[', ']', '/', '=', '"');

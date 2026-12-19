@@ -21,7 +21,7 @@ final class SerializerTest extends TestCase
      * @dataProvider provideShortcodes
      */
     #[DataProvider('provideShortcodes')]
-    public function testSerializer(SerializerInterface $serializer, ShortcodeInterface $test)
+    public function testSerializer(SerializerInterface $serializer, ShortcodeInterface $test): void
     {
         $result = $serializer->serialize($test);
         $tested = $serializer->unserialize($result);
@@ -66,7 +66,7 @@ final class SerializerTest extends TestCase
      * @dataProvider provideUnserialized
      */
     #[DataProvider('provideUnserialized')]
-    public function testUnserialize(SerializerInterface $serializer, ShortcodeInterface $test, $text)
+    public function testUnserialize(SerializerInterface $serializer, ShortcodeInterface $test, $text): void
     {
         $tested = $serializer->unserialize($text);
 
@@ -93,7 +93,7 @@ final class SerializerTest extends TestCase
         ];
     }
 
-    public function testJsonSerializerWithInvalidUtf8()
+    public function testJsonSerializerWithInvalidUtf8(): void
     {
         $serializer = new JsonSerializer();
 
@@ -104,7 +104,7 @@ final class SerializerTest extends TestCase
      * @dataProvider provideExceptions
      */
     #[DataProvider('provideExceptions')]
-    public function testSerializerExceptions(SerializerInterface $serializer, $value, $exceptionClass)
+    public function testSerializerExceptions(SerializerInterface $serializer, $value, $exceptionClass): void
     {
         $this->expectException($exceptionClass);
         $serializer->unserialize($value);
@@ -143,7 +143,7 @@ final class SerializerTest extends TestCase
         ];
     }
 
-    public function testTextSerializerParametersAndBbCode()
+    public function testTextSerializerParametersAndBbCode(): void
     {
         $serializer = new TextSerializer();
 
@@ -151,13 +151,13 @@ final class SerializerTest extends TestCase
         $this->assertSame('[n a=żółć /]', $serializer->serialize(new Shortcode('n', ['a' => 'żółć'], null)));
     }
 
-    public function testExceptionOnInvalidTextSerializerSyntax()
+    public function testExceptionOnInvalidTextSerializerSyntax(): void
     {
         $this->expectException(\TypeError::class);
         new TextSerializer(new \stdClass());
     }
 
-    public function testXmlSerializerRestoresLibxmlErrorMode()
+    public function testXmlSerializerRestoresLibxmlErrorMode(): void
     {
         $serializer = new XmlSerializer();
         $previous = libxml_use_internal_errors();
@@ -177,7 +177,7 @@ final class SerializerTest extends TestCase
         libxml_use_internal_errors($previous);
     }
 
-    public function testYamlSerializerMalformedException()
+    public function testYamlSerializerMalformedException(): void
     {
         $serializer = new YamlSerializer();
 
@@ -189,7 +189,7 @@ final class SerializerTest extends TestCase
         }
     }
 
-    public function testJsonSerializerMalformedException()
+    public function testJsonSerializerMalformedException(): void
     {
         $serializer = new JsonSerializer();
 
@@ -201,7 +201,7 @@ final class SerializerTest extends TestCase
         }
     }
 
-    public function testXmlSerializerInvalidXmlException()
+    public function testXmlSerializerInvalidXmlException(): void
     {
         $serializer = new XmlSerializer();
 
