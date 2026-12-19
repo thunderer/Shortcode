@@ -29,6 +29,16 @@ final class RegularParser implements ParserInterface
     private $backtracks = array();
     /** @var int */
     private $lastBacktrack = 0;
+    /** @var array<int,int> */
+    private static $tokenTypes = array(
+        2 => self::TOKEN_STRING,
+        3 => self::TOKEN_WS,
+        4 => self::TOKEN_MARKER,
+        5 => self::TOKEN_DELIMITER,
+        6 => self::TOKEN_SEPARATOR,
+        7 => self::TOKEN_OPEN,
+        8 => self::TOKEN_CLOSE,
+    );
 
     const TOKEN_OPEN = 1;
     const TOKEN_CLOSE = 2;
@@ -368,7 +378,6 @@ final class RegularParser implements ParserInterface
      * @param string $text
      *
      * @psalm-return list<array{0:int,1:string,2:int}>
-     * @psalm-suppress MixedReturnTypeCoercion
      */
     private function tokenize($text)
     {
@@ -382,22 +391,13 @@ final class RegularParser implements ParserInterface
         $position = 0;
 
         foreach($matches as $match) {
-            switch(true) {
-                case array_key_exists('close', $match): { $token = $match['close']; $type = self::TOKEN_CLOSE; break; }
-                case array_key_exists('open', $match): { $token = $match['open']; $type = self::TOKEN_OPEN; break; }
-                case array_key_exists('separator', $match): { $token = $match['separator']; $type = self::TOKEN_SEPARATOR; break; }
-                case array_key_exists('delimiter', $match): { $token = $match['delimiter']; $type = self::TOKEN_DELIMITER; break; }
-                case array_key_exists('marker', $match): { $token = $match['marker']; $type = self::TOKEN_MARKER; break; }
-                case array_key_exists('ws', $match): { $token = $match['ws']; $type = self::TOKEN_WS; break; }
-                case array_key_exists('string', $match): { $token = $match['string']; $type = self::TOKEN_STRING; break; }
-                default: { throw new \RuntimeException('Invalid token.'); }
-            }
+            $index = count($match) - 1;
+            $type = self::$tokenTypes[$index];
+            $token = $match[$index];
             $tokens[] = array($type, $token, $position);
-            /** @psalm-suppress MixedArgument */
             $position += mb_strlen($token, 'utf-8');
         }
 
-        /** @psalm-suppress MixedReturnTypeCoercion */
         return $tokens;
     }
 
@@ -406,9 +406,9 @@ final class RegularParser implements ParserInterface
     {
         // @mago-expect lint:tagged-fixme
         // FIXME: for some reason Psalm does not understand the `@psalm-var callable() $var` annotation
-        /** @psalm-suppress MissingClosureParamType,MissingClosureReturnType,PossiblyNullOperand */
-        $group = function($text, $group) {
-            return '(?<'.(string)$group.'>'.preg_quote((string)$text, '~').')';
+        /** @psalm-suppress MissingClosureParamType,MissingClosureReturnType */
+        $group = function($text) {
+            return '('.preg_quote((string)$text, '~').')';
         };
         /** @psalm-suppress MissingClosureParamType,MissingClosureReturnType */
         $quote = function($text) {
@@ -421,7 +421,7 @@ final class RegularParser implements ParserInterface
         $overlap = $length > 1 ? '|(?='.$quote($syntax->getOpeningTag()).').(?=.{0,'.($length - 2).'}'.$quote($syntax->getOpeningTag()).')' : '';
 
         $rules = array(
-            '(?<string>\\\\.|(?:(?!'.implode('|', array(
+            '(\\\\.|(?:(?!'.implode('|', array(
                 $quote($syntax->getOpeningTag()),
                 $quote($syntax->getClosingTag()),
                 $quote($syntax->getClosingTagMarker()),
@@ -430,12 +430,12 @@ final class RegularParser implements ParserInterface
                 '\\\\',
                 '\s+',
             )).').'.$overlap.')++)',
-            '(?<ws>\s+)',
-            $group($syntax->getClosingTagMarker(), 'marker'),
-            $group($syntax->getParameterValueDelimiter(), 'delimiter'),
-            $group($syntax->getParameterValueSeparator(), 'separator'),
-            $group($syntax->getOpeningTag(), 'open'),
-            $group($syntax->getClosingTag(), 'close'),
+            '(\s+)',
+            $group($syntax->getClosingTagMarker()),
+            $group($syntax->getParameterValueDelimiter()),
+            $group($syntax->getParameterValueSeparator()),
+            $group($syntax->getOpeningTag()),
+            $group($syntax->getClosingTag()),
         );
 
         return '~('.implode('|', $rules).')~us';
