@@ -33,12 +33,6 @@ test-infection:
 	${PHP} php vendor/bin/infection -j2 --min-msi=80
 
 travis:
-	# PHP_VERSION=5.3 make travis-job
-	PHP_VERSION=5.4 make travis-job
-	PHP_VERSION=5.5 make travis-job
-	PHP_VERSION=5.6 make travis-job
-	PHP_VERSION=7.0 make travis-job
-	PHP_VERSION=7.1 make travis-job
 	PHP_VERSION=7.2 make travis-job
 	PHP_VERSION=7.3 make travis-job
 	PHP_VERSION=7.4 make travis-job
