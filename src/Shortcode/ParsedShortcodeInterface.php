@@ -8,15 +8,11 @@ interface ParsedShortcodeInterface extends ShortcodeInterface
 {
     /**
      * Returns exact shortcode text
-     *
-     * @return string
      */
-    public function getText();
+    public function getText(): string;
 
     /**
      * Returns string position in the parent text
-     *
-     * @return int
      */
-    public function getOffset();
+    public function getOffset(): int;
 }

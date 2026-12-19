@@ -158,8 +158,8 @@ final class Processor implements ProcessorInterface
             $shortcodeText = $s->getText();
             $replacement = $s->getReplacement();
             /** @psalm-suppress DocblockTypeContradiction, RedundantConditionGivenDocblockType */
-            // @mago-expect analysis:redundant-type-comparison(3), analysis:redundant-comparison(3), analysis:redundant-logical-operation(3)
-            if(false === is_int($offset) || $offset < $position || false === is_string($shortcodeText) || false === is_string($replacement) || false === mb_check_encoding($replacement, 'utf-8')) {
+            // @mago-expect analysis:redundant-type-comparison, analysis:redundant-comparison, analysis:redundant-logical-operation
+            if($offset < $position || false === is_string($replacement) || false === mb_check_encoding($replacement, 'utf-8')) {
                 return $this->applyReplacesReverse($text, $replaces);
             }
             $end = $offset + mb_strlen($shortcodeText, 'utf-8');

@@ -50,6 +50,16 @@ final class JsonSerializer implements SerializerInterface
         if(!is_array($parameters)) {
             throw new \InvalidArgumentException('Parameters must be an array!');
         }
+        /** @psalm-suppress DocblockTypeContradiction */
+        // @mago-expect analysis:redundant-type-comparison, analysis:impossible-condition
+        if(!is_string($name)) {
+            throw new \InvalidArgumentException('Shortcode name must be a non-empty string!');
+        }
+        /** @psalm-suppress DocblockTypeContradiction */
+        // @mago-expect analysis:impossible-type-comparison(3), analysis:redundant-logical-operation, analysis:impossible-condition
+        if(is_array($content) || is_array($bbCode)) {
+            throw new \InvalidArgumentException('Content and BBCode must be either string or empty (null)!');
+        }
 
         return new Shortcode($name, $parameters, $content, $bbCode);
     }

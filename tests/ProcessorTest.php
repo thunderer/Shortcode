@@ -160,7 +160,6 @@ final class ProcessorTest extends TestCase
             array('x [a] y [b] z', array(array('AAAA', '[a] y', 2), array('B', 'y [b]', 6)), 'x AAAA z'),
             array('x [a] y [a] z', array(array('A', 'żżż', 2), array('A', 'żżż', 8)), 'x A y A z'),
             array('ąąą', array(array('X', '', 4), array('YYY', '', 5), array('ZZZ', '', 6)), 'ąąąZXZYYYZ'),
-            array('x [a] y', array(array('R', '[a]', null)), '' === mb_substr('a', 0, null, 'utf-8') ? 'Ra] y' : 'x [a] yRa] y'),
             array(str_repeat("\xfc\x84\x80\x80\x80\x80", 5), array(array('R', str_repeat("\xfc\x84\x80\x80\x80\x80", 5), 0)), 'R'),
             array('x [a] y', array(array(null, '[a]', 2)), 'x  y'),
         );

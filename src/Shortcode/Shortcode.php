@@ -7,17 +7,12 @@ namespace Thunder\Shortcode\Shortcode;
 final class Shortcode extends AbstractShortcode implements ShortcodeInterface
 {
     /**
-     * @param string $name
      * @param array $parameters
      * @psalm-param array<string,string|null> $parameters
-     * @param string|null $content
-     * @param string|null $bbCode
      */
-    public function __construct($name, array $parameters, $content, $bbCode = null)
+    public function __construct(string $name, array $parameters, ?string $content, ?string $bbCode = null)
     {
-        /** @psalm-suppress RedundantConditionGivenDocblockType, DocblockTypeContradiction */
-        // @mago-expect analysis:redundant-type-comparison, analysis:redundant-comparison, analysis:redundant-logical-operation
-        if(false === is_string($name) || '' === $name) {
+        if('' === $name) {
             throw new \InvalidArgumentException('Shortcode name must be a non-empty string!');
         }
 
@@ -35,7 +30,8 @@ final class Shortcode extends AbstractShortcode implements ShortcodeInterface
         $this->bbCode = $bbCode;
     }
 
-    public function withContent($content)
+    /** @return self */
+    public function withContent(?string $content): ShortcodeInterface
     {
         return new self($this->name, $this->parameters, $content, $this->bbCode);
     }
