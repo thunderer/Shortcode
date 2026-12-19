@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Serializer;
 
 use Symfony\Component\Yaml\Yaml;
@@ -58,6 +59,8 @@ final class YamlSerializer implements SerializerInterface
             throw new \InvalidArgumentException('Content and BBCode must be either string or empty (null)!');
         }
 
-        return new Shortcode($name, $parameters, $content, $bbCode);
+        /** @psalm-suppress RedundantCastGivenDocblockType */
+        // @mago-expect analysis:redundant-cast(2)
+        return new Shortcode($name, $parameters, null === $content ? null : (string)$content, null === $bbCode ? null : (string)$bbCode);
     }
 }

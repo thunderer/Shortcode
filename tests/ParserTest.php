@@ -49,6 +49,15 @@ final class ParserTest extends TestCase
         $this->assertSame(array('foo' => 'x', 'bar' => 'y'), $shortcodes[0]->getParameters());
     }
 
+    public function testWordpressParserWithInvalidUtf8Parameters()
+    {
+        $parser = new WordpressParser();
+
+        $this->assertShortcodes($parser->parse("[a b=\xff]"), array(
+            new ParsedShortcode(new Shortcode('a', array(), null), "[a b=\xff]", 0),
+        ));
+    }
+
     public function testWordpressParserQuotesNames()
     {
         $parser = WordpressParser::createFromNames(array('a.b'));

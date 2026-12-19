@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Parser;
 
 use Thunder\Shortcode\Shortcode\ParsedShortcode;
@@ -84,9 +85,10 @@ final class RegularParser implements ParserInterface
                 }
             }
         }
-        /** @psalm-suppress PossiblyFalseArgument */
-        // @mago-expect lint:no-ini-set
-        ini_set('xdebug.max_nesting_level', $nestingLevel);
+        if(false !== $nestingLevel) {
+            // @mago-expect lint:no-ini-set
+            ini_set('xdebug.max_nesting_level', $nestingLevel);
+        }
 
         return $shortcodes;
     }

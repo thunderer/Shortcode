@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Serializer;
 
 use Thunder\Shortcode\Shortcode\Shortcode;
@@ -6,15 +7,12 @@ use Thunder\Shortcode\Shortcode\ShortcodeInterface;
 
 /**
  * @author Tomasz Kowalczyk <tomasz@kowalczyk.cc>
- * @psalm-suppress FalsableReturnStatement
- * @psalm-suppress InvalidFalsableReturnType
  */
 final class JsonSerializer implements SerializerInterface
 {
     public function serialize(ShortcodeInterface $shortcode): string
     {
-        // @mago-expect analysis:falsable-return-statement, analysis:invalid-return-statement
-        return json_encode(array(
+        return (string)json_encode(array(
             'name' => $shortcode->getName(),
             'parameters' => $shortcode->getParameters(),
             'content' => $shortcode->getContent(),
@@ -57,6 +55,8 @@ final class JsonSerializer implements SerializerInterface
             throw new \InvalidArgumentException('Content and BBCode must be either string or empty (null)!');
         }
 
-        return new Shortcode($name, $parameters, $content, $bbCode);
+        /** @psalm-suppress RedundantCastGivenDocblockType */
+        // @mago-expect analysis:redundant-cast(2)
+        return new Shortcode($name, $parameters, null === $content ? null : (string)$content, null === $bbCode ? null : (string)$bbCode);
     }
 }

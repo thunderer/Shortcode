@@ -22,7 +22,6 @@ prefer-arrow-function = { enabled = false }
 prefer-static-closure = { enabled = false }
 str-contains = { enabled = false }
 strict-behavior = { enabled = false }
-strict-types = { enabled = false }
 too-many-methods = { exclude = ["src/Parser/RegularParser.php", "src/Processor/Processor.php", "src/ShortcodeFacade.php"] }
 
 [analyzer]

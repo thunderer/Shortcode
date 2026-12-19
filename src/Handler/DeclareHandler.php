@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Handler;
 
 use Thunder\Shortcode\HandlerContainer\HandlerContainer;
@@ -31,7 +32,9 @@ final class DeclareHandler
             return;
         }
         $keys = array_keys($args);
-        $name = array_shift($keys);
+        /** @psalm-suppress RedundantCast */
+        // @mago-expect analysis:redundant-cast
+        $name = (string)array_shift($keys);
         $content = (string)$shortcode->getContent();
 
         $this->handlers->add($name, function(ShortcodeInterface $shortcode) use($content) {

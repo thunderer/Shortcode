@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\EventHandler;
 
 use Thunder\Shortcode\Event\ReplaceShortcodesEvent;

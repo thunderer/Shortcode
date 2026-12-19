@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Parser;
 
 // @mago-expect analysis:unused-statement

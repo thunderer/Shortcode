@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Serializer;
 
 use Thunder\Shortcode\Shortcode\Shortcode;
@@ -37,8 +38,9 @@ final class XmlSerializer implements SerializerInterface
         $parameters = $xml->appendChild($doc->createElement('parameters'));
         foreach($shortcode->getParameters() as $key => $value) {
             $parameter = $doc->createElement('parameter');
-            // @mago-expect analysis:invalid-method-access
-            $parameter->setAttribute('name', $key);
+            /** @psalm-suppress RedundantCastGivenDocblockType */
+            // @mago-expect analysis:invalid-method-access, analysis:redundant-cast
+            $parameter->setAttribute('name', (string)$key);
             if(null !== $value) {
                 // @mago-expect analysis:invalid-method-access, analysis:possibly-false-argument
                 $parameter->appendChild($doc->createCDATASection($value));
@@ -51,8 +53,7 @@ final class XmlSerializer implements SerializerInterface
         // @mago-expect analysis:invalid-method-access
         $xml->appendChild($this->createCDataNode($doc, 'content', $shortcode->getContent()));
 
-        // @mago-expect analysis:falsable-return-statement, analysis:invalid-return-statement
-        return $doc->saveXML();
+        return (string)$doc->saveXML();
     }
 
     private function createCDataNode(\DOMDocument $doc, string $name, ?string $content): \DOMElement

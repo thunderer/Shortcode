@@ -34,6 +34,14 @@ final class ShortcodeTest extends TestCase
         static::assertTrue($s->hasParameters());
     }
 
+    public function testNumericParameterName()
+    {
+        $s = new Shortcode('x', array('5' => null), null);
+
+        static::assertSame('5', $s->getParameterAt(0));
+        static::assertNull($s->getParameterAt(1));
+    }
+
     public static function provideShortcodes()
     {
         return array(

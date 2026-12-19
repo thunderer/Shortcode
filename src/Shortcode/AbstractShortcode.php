@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Shortcode;
 
 /**
@@ -55,7 +56,9 @@ abstract class AbstractShortcode
     {
         $keys = array_keys($this->parameters);
 
-        return $keys[$index] ?? null;
+        /** @psalm-suppress RedundantCastGivenDocblockType */
+        // @mago-expect analysis:redundant-cast
+        return array_key_exists($index, $keys) ? (string)$keys[$index] : null;
     }
 
     public function getContent(): ?string

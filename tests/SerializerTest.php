@@ -40,6 +40,7 @@ final class SerializerTest extends TestCase
             new Shortcode('x', array('arg' => null), null),
             new Shortcode('x', array('arg' => ''), null),
             new Shortcode('x', array('arg' => 'val'), 'cnt'),
+            new Shortcode('x', array('5' => 'val'), null),
             new ParsedShortcode(new Shortcode('self-closed', array(), null), '[self-closed /]', 0),
             new Shortcode('self-closed', array(), null, 'bb code'."\n".' value'),
         );
@@ -81,13 +82,22 @@ final class SerializerTest extends TestCase
             array(new JsonSerializer(), new Shortcode('x', array(), null), '{"name":"x"}'),
             array(new JsonSerializer(), new Shortcode('x', array('arg' => 'val'), null), '{"name":"x","parameters":{"arg":"val"}}'),
             array(new JsonSerializer(), new Shortcode('x', array(), 'cnt'), '{"name":"x","content":"cnt"}'),
+            array(new JsonSerializer(), new Shortcode('x', array(), '5', '6'), '{"name":"x","content":5,"bbCode":6}'),
             array(new YamlSerializer(), new Shortcode('x', array(), null), 'name: x'),
             array(new YamlSerializer(), new Shortcode('x', array('arg' => 'val'), null), 'name: x'."\n".'parameters:'."\n".'  arg: val'),
             array(new YamlSerializer(), new Shortcode('x', array(), 'cnt'), 'name: x'."\n".'content: cnt'),
+            array(new YamlSerializer(), new Shortcode('x', array(), '5', '6'), 'name: x'."\n".'content: 5'."\n".'bbCode: 6'),
             array(new XmlSerializer(), new Shortcode('x', array(), null), '<shortcode name="x"></shortcode>'),
             array(new XmlSerializer(), new Shortcode('x', array('arg' => 'val'), null), '<shortcode name="x"><parameters><parameter name="arg">val</parameter></parameters></shortcode>'),
             array(new XmlSerializer(), new Shortcode('x', array(), 'cnt'), '<shortcode name="x"><content>cnt</content></shortcode>'),
         );
+    }
+
+    public function testJsonSerializerWithInvalidUtf8()
+    {
+        $serializer = new JsonSerializer();
+
+        static::assertSame('', $serializer->serialize(new Shortcode('x', array(), "\xff")));
     }
 
     /**

@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Parser;
 
 use Thunder\Shortcode\HandlerContainer\HandlerContainer;
@@ -102,12 +103,10 @@ final class WordpressParser implements ParserInterface
     /** @psalm-return array<string,string|null> */
     private static function parseParameters(string $text): array
     {
-        $text = preg_replace('/[\x{00a0}\x{200b}]+/u', ' ', $text);
+        $text = (string)preg_replace('/[\x{00a0}\x{200b}]+/u', ' ', $text);
 
-        // @mago-expect analysis:reference-to-undefined-variable, analysis:possibly-null-argument
+        // @mago-expect analysis:reference-to-undefined-variable
         if(!preg_match_all(static::$argumentsRegex, $text, $matches, PREG_SET_ORDER)) {
-            // @mago-expect analysis:possibly-null-argument
-            // @mago-expect analysis:possibly-null-argument
             return ltrim($text) ? array(ltrim($text) => null) : array();
         }
 
