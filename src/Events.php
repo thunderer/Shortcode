@@ -7,8 +7,8 @@ namespace Thunder\Shortcode;
  */
 final class Events
 {
-    const FILTER_SHORTCODES = 'event.filter-shortcodes';
-    const REPLACE_SHORTCODES = 'event.replace-shortcodes';
+    public const FILTER_SHORTCODES = 'event.filter-shortcodes';
+    public const REPLACE_SHORTCODES = 'event.replace-shortcodes';
 
     /** @return string[] */
     public static function getEvents(): array

@@ -41,13 +41,13 @@ final class RegularParser implements ParserInterface
         8 => self::TOKEN_CLOSE,
     ];
 
-    const TOKEN_OPEN = 1;
-    const TOKEN_CLOSE = 2;
-    const TOKEN_MARKER = 3;
-    const TOKEN_SEPARATOR = 4;
-    const TOKEN_DELIMITER = 5;
-    const TOKEN_STRING = 6;
-    const TOKEN_WS = 7;
+    private const TOKEN_OPEN = 1;
+    private const TOKEN_CLOSE = 2;
+    private const TOKEN_MARKER = 3;
+    private const TOKEN_SEPARATOR = 4;
+    private const TOKEN_DELIMITER = 5;
+    private const TOKEN_STRING = 6;
+    private const TOKEN_WS = 7;
 
     public function __construct(?SyntaxInterface $syntax = null)
     {
