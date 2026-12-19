@@ -16,12 +16,12 @@ final class YamlSerializer implements SerializerInterface
 {
     public function serialize(ShortcodeInterface $shortcode): string
     {
-        return Yaml::dump(array(
+        return Yaml::dump([
             'name' => $shortcode->getName(),
             'parameters' => $shortcode->getParameters(),
             'content' => $shortcode->getContent(),
             'bbCode' => $shortcode->getBbCode(),
-        ));
+        ]);
     }
 
     /** @return Shortcode */
@@ -33,13 +33,13 @@ final class YamlSerializer implements SerializerInterface
         if(!is_array($data)) {
             throw new \InvalidArgumentException('Invalid YAML, cannot unserialize Shortcode!');
         }
-        if (!array_intersect(array_keys($data), array('name', 'parameters', 'content'))) {
+        if (!array_intersect(array_keys($data), ['name', 'parameters', 'content'])) {
             throw new \InvalidArgumentException('Malformed shortcode YAML, expected name, parameters, and content!');
         }
 
         /** @var string $name */
         $name = array_key_exists('name', $data) ? $data['name'] : null;
-        $parameters = array_key_exists('parameters', $data) ? $data['parameters'] : array();
+        $parameters = array_key_exists('parameters', $data) ? $data['parameters'] : [];
         $content = $data['content'] ?? null;
         $bbCode = $data['bbCode'] ?? null;
 

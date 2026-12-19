@@ -46,7 +46,7 @@ final class RegexParser implements ParserInterface
         preg_match_all($this->shortcodeRegex, $text, $matches, PREG_OFFSET_CAPTURE);
 
         // loop instead of array_map to pass the arguments explicitly
-        $shortcodes = array();
+        $shortcodes = [];
         $lastByteOffset = 0;
         $lastCharacterOffset = 0;
         foreach($matches[0] as $match) {
@@ -71,7 +71,7 @@ final class RegexParser implements ParserInterface
         // @mago-expect analysis:docblock-type-mismatch
         /** @psalm-var array<string,array{0:string,1:int}> $matches */
         $name = $matches['name'][0];
-        $parameters = isset($matches['parameters'][0]) ? $this->parseParameters($matches['parameters'][0]) : array();
+        $parameters = isset($matches['parameters'][0]) ? $this->parseParameters($matches['parameters'][0]) : [];
         $bbCode = isset($matches['bbCode'][0]) && $matches['bbCode'][1] !== -1
             ? $this->extractValue($matches['bbCode'][0])
             : null;
@@ -86,7 +86,7 @@ final class RegexParser implements ParserInterface
         // @mago-expect analysis:reference-to-undefined-variable
         preg_match_all($this->parametersRegex, $text, $argsMatches);
 
-        $return = array();
+        $return = [];
         foreach ($argsMatches[1] as $item) {
             /** @psalm-var array{0:string,1:string} $parts */
             $parts = explode($this->parameterValueSeparator, $item, 2);

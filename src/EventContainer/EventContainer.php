@@ -10,7 +10,7 @@ use Thunder\Shortcode\Events;
 final class EventContainer implements EventContainerInterface
 {
     /** @psalm-var array<string,list<callable>> */
-    private $listeners = array();
+    private $listeners = [];
 
     public function __construct()
     {
@@ -23,7 +23,7 @@ final class EventContainer implements EventContainerInterface
         }
 
         if(!array_key_exists($event, $this->listeners)) {
-            $this->listeners[$event] = array();
+            $this->listeners[$event] = [];
         }
 
         $this->listeners[$event][] = $handler;
@@ -32,6 +32,6 @@ final class EventContainer implements EventContainerInterface
     /** @psalm-return list<callable> */
     public function getListeners(string $event): array
     {
-        return $this->listeners[$event] ?? array();
+        return $this->listeners[$event] ?? [];
     }
 }

@@ -17,7 +17,7 @@ final class FilterShortcodesEvent
     /** @var ProcessedShortcode|null */
     private $parent;
     /** @var ParsedShortcodeInterface[] */
-    private $shortcodes = array();
+    private $shortcodes = [];
 
     /** @param ParsedShortcodeInterface[] $shortcodes */
     public function __construct(array $shortcodes, ?ProcessedShortcode $parent = null)
@@ -40,7 +40,7 @@ final class FilterShortcodesEvent
     /** @param ParsedShortcodeInterface[] $shortcodes */
     public function setShortcodes(array $shortcodes): void
     {
-        $this->shortcodes = array();
+        $this->shortcodes = [];
         foreach($shortcodes as $shortcode) {
             $this->addShortcode($shortcode);
         }

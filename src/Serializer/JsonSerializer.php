@@ -12,12 +12,12 @@ final class JsonSerializer implements SerializerInterface
 {
     public function serialize(ShortcodeInterface $shortcode): string
     {
-        return (string)json_encode(array(
+        return (string)json_encode([
             'name' => $shortcode->getName(),
             'parameters' => $shortcode->getParameters(),
             'content' => $shortcode->getContent(),
             'bbCode' => $shortcode->getBbCode(),
-        ));
+        ]);
     }
 
     /** @return Shortcode */
@@ -29,13 +29,13 @@ final class JsonSerializer implements SerializerInterface
         if (!is_array($data)) {
             throw new \InvalidArgumentException('Invalid JSON, cannot unserialize Shortcode!');
         }
-        if (!array_diff_key($data, array('name', 'parameters', 'content'))) {
+        if (!array_diff_key($data, ['name', 'parameters', 'content'])) {
             throw new \InvalidArgumentException('Malformed Shortcode JSON, expected name, parameters, and content!');
         }
 
         /** @var string $name */
         $name = array_key_exists('name', $data) ? $data['name'] : null;
-        $parameters = array_key_exists('parameters', $data) ? $data['parameters'] : array();
+        $parameters = array_key_exists('parameters', $data) ? $data['parameters'] : [];
         $content = $data['content'] ?? null;
         $bbCode = $data['bbCode'] ?? null;
 

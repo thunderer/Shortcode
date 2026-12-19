@@ -20,7 +20,7 @@ if(false) {
         /** @return \Thunder\Shortcode\Shortcode\ParsedShortcode[] */
         public function parse(string $text): array
         {
-            return array();
+            return [];
         }
     }
 }

@@ -79,25 +79,25 @@ final class ProcessorTest extends TestCase
 
     public static function provideTexts()
     {
-        return array(
-            array('[name]', 'name'),
-            array('[content]random[/content]', 'random'),
-            array('[content]象形字[/content]', '象形字'),
-            array('xxx [content]象形字[/content] yyy', 'xxx 象形字 yyy'),
-            array('xxx [content]ąćęłńóśżź ąćęłńóśżź[/content] yyy', 'xxx ąćęłńóśżź ąćęłńóśżź yyy'),
-            array('[name]random[/other]', 'namerandom[/other]'),
-            array('[name][other]random[/other]', 'name[other]random[/other]'),
-            array('[content]random-[name]-random[/content]', 'random-name-random'),
-            array('random [content]other[/content] various', 'random other various'),
-            array('x [content]a-[name]-b[/content] y', 'x a-name-b y'),
-            array('x [c]a-[n][/n]-b[/c] y', 'x a-n-b y'),
-            array('x [content]a-[c]v[/c]-b[/content] y', 'x a-v-b y'),
-            array('x [html]bold[/html] z', 'x [html]bold[/html] z'),
-            array('x [reverse]abc xyz[/reverse] z', 'x zyx cba z'),
-            array('x [i /][i]i[/i][i /][i]i[/i][i /] z', 'x [i /][i]i[/i][i /][i]i[/i][i /] z'),
-            array('x [url url="http://giggle.com/search" /] z', 'x <a href="http://giggle.com/search">http://giggle.com/search</a> z'),
-            array('x [url="http://giggle.com/search"] z', 'x <a href="http://giggle.com/search">http://giggle.com/search</a> z'),
-            );
+        return [
+            ['[name]', 'name'],
+            ['[content]random[/content]', 'random'],
+            ['[content]象形字[/content]', '象形字'],
+            ['xxx [content]象形字[/content] yyy', 'xxx 象形字 yyy'],
+            ['xxx [content]ąćęłńóśżź ąćęłńóśżź[/content] yyy', 'xxx ąćęłńóśżź ąćęłńóśżź yyy'],
+            ['[name]random[/other]', 'namerandom[/other]'],
+            ['[name][other]random[/other]', 'name[other]random[/other]'],
+            ['[content]random-[name]-random[/content]', 'random-name-random'],
+            ['random [content]other[/content] various', 'random other various'],
+            ['x [content]a-[name]-b[/content] y', 'x a-name-b y'],
+            ['x [c]a-[n][/n]-b[/c] y', 'x a-n-b y'],
+            ['x [content]a-[c]v[/c]-b[/content] y', 'x a-v-b y'],
+            ['x [html]bold[/html] z', 'x [html]bold[/html] z'],
+            ['x [reverse]abc xyz[/reverse] z', 'x zyx cba z'],
+            ['x [i /][i]i[/i][i /][i]i[/i][i /] z', 'x [i /][i]i[/i][i /][i]i[/i][i /] z'],
+            ['x [url url="http://giggle.com/search" /] z', 'x <a href="http://giggle.com/search">http://giggle.com/search</a> z'],
+            ['x [url="http://giggle.com/search"] z', 'x <a href="http://giggle.com/search">http://giggle.com/search</a> z'],
+            ];
     }
 
     public function testProcessorParentContext()
@@ -153,16 +153,16 @@ final class ProcessorTest extends TestCase
 
     public static function provideShortcodesFromListener()
     {
-        return array(
-            array('x [a] y [b] z', array(array('B', '[b]', 8), array('AAAA', '[a]', 2)), 'x AAAA yB] z'),
-            array('x [a] y [b] z', array(array('AAAA', '[a]', 2), array('AAAA', '[a]', 2), array('B', '[b]', 8), array('B', '[b]', 8)), 'x AAAAA y B'),
-            array('x [a] y [b] z', array(array('AAAA', '[a]', -11), array('B', '[b]', -5)), 'AAAAa] y B z'),
-            array('x [a] y [b] z', array(array('AAAA', '[a] y', 2), array('B', 'y [b]', 6)), 'x AAAA z'),
-            array('x [a] y [a] z', array(array('A', 'żżż', 2), array('A', 'żżż', 8)), 'x A y A z'),
-            array('ąąą', array(array('X', '', 4), array('YYY', '', 5), array('ZZZ', '', 6)), 'ąąąZXZYYYZ'),
-            array(str_repeat("\xfc\x84\x80\x80\x80\x80", 5), array(array('R', str_repeat("\xfc\x84\x80\x80\x80\x80", 5), 0)), 'R'),
-            array('x [a] y', array(array(null, '[a]', 2)), 'x  y'),
-        );
+        return [
+            ['x [a] y [b] z', [['B', '[b]', 8], ['AAAA', '[a]', 2]], 'x AAAA yB] z'],
+            ['x [a] y [b] z', [['AAAA', '[a]', 2], ['AAAA', '[a]', 2], ['B', '[b]', 8], ['B', '[b]', 8]], 'x AAAAA y B'],
+            ['x [a] y [b] z', [['AAAA', '[a]', -11], ['B', '[b]', -5]], 'AAAAa] y B z'],
+            ['x [a] y [b] z', [['AAAA', '[a] y', 2], ['B', 'y [b]', 6]], 'x AAAA z'],
+            ['x [a] y [a] z', [['A', 'żżż', 2], ['A', 'żżż', 8]], 'x A y A z'],
+            ['ąąą', [['X', '', 4], ['YYY', '', 5], ['ZZZ', '', 6]], 'ąąąZXZYYYZ'],
+            [str_repeat("\xfc\x84\x80\x80\x80\x80", 5), [['R', str_repeat("\xfc\x84\x80\x80\x80\x80", 5), 0]], 'R'],
+            ['x [a] y', [[null, '[a]', 2]], 'x  y'],
+        ];
     }
 
     /**
@@ -183,10 +183,10 @@ final class ProcessorTest extends TestCase
 
     public static function provideInvalidUtf8ShortcodesFromListener()
     {
-        return array(
-            array("\xffa [a] \xff", array(array('R', '[a]', 3)), "\xffa R \xff", '?a R ?'),
-            array('x [a] y [b] z', array(array('A', '[a]', 2), array("\xff", '[b]', 8)), "x A y \xff z", 'x A y ? z'),
-        );
+        return [
+            ["\xffa [a] \xff", [['R', '[a]', 3]], "\xffa R \xff", '?a R ?'],
+            ['x [a] y [b] z', [['A', '[a]', 2], ["\xff", '[b]', 8]], "x A y \xff z", 'x A y ? z'],
+        ];
     }
 
     private function processShortcodesFromListener($text, array $shortcodes)
@@ -195,9 +195,9 @@ final class ProcessorTest extends TestCase
         $handlers->setDefault(function(ShortcodeInterface $s) { return $s->getParameter('r'); });
         $events = new EventContainer();
         $events->addListener(Events::FILTER_SHORTCODES, function(FilterShortcodesEvent $event) use($shortcodes) {
-            $parsed = array();
+            $parsed = [];
             foreach($shortcodes as $shortcode) {
-                $parsed[] = new ParsedShortcode(new Shortcode('r', array('r' => $shortcode[0]), null), $shortcode[1], $shortcode[2]);
+                $parsed[] = new ParsedShortcode(new Shortcode('r', ['r' => $shortcode[0]], null), $shortcode[1], $shortcode[2]);
             }
             $event->setShortcodes($parsed);
         });
@@ -274,39 +274,39 @@ final class ProcessorTest extends TestCase
 
     public static function provideBuiltInTests()
     {
-        return array(
-            array('[declare date]%year%.%month%.%day%[/declare][date year=2015 month=08 day=26]', '2015.08.26'),
-            array('[declare 5]%param%[/declare][5 param=value]', 'value'),
-            array('[declare sample]%param%[/declare][invalid param=value]', '[invalid param=value]'),
-            array('[declare]%param%[/declare][invalid param=value]', '[invalid param=value]'),
-            array('[url]http://kowalczyk.cc[/url]', '<a href="http://kowalczyk.cc">http://kowalczyk.cc</a>'),
-            array('[url="http://kowalczyk.cc"]Visit![/url]', '<a href="http://kowalczyk.cc">Visit!</a>'),
-            array('[email]tomasz@kowalczyk.cc[/email]', '<a href="mailto:tomasz@kowalczyk.cc">tomasz@kowalczyk.cc</a>'),
-            array('[email="tomasz@kowalczyk.cc"]Send![/email]', '<a href="mailto:tomasz@kowalczyk.cc">Send!</a>'),
-            array('[email="tomasz@kowalczyk.cc" /]', '<a href="mailto:tomasz@kowalczyk.cc">tomasz@kowalczyk.cc</a>'),
-            array('[b]text[/b]', '<b>text</b>'),
-            array('[bb]text[/bb]', '<b>text</b>'),
-            array('[json arg=val]value[/json]', '{"name":"json","parameters":{"arg":"val"},"content":"value","bbCode":null}'),
-            array('[text arg=val]value[/text]', '[text arg=val]value[/text]'),
-            array('[null arg=val]value[/null]', ''),
-            array('[name /]', 'name'),
-            array('[content]cnt[/content]', 'cnt'),
-            array('[placeholder param=val]%param%[/placeholder]', 'val'),
-            array('[placeholder param=val]%param%[/placeholder]', 'val'),
-            array('[raw][null][content]cnt[/content][name /][/raw]', '[null][content]cnt[/content][name /]'),
-            array('[listing-link id="12345"]Holá[/listing-link]', '[listing-link id="12345"]Holá[/listing-link]'),
-        );
+        return [
+            ['[declare date]%year%.%month%.%day%[/declare][date year=2015 month=08 day=26]', '2015.08.26'],
+            ['[declare 5]%param%[/declare][5 param=value]', 'value'],
+            ['[declare sample]%param%[/declare][invalid param=value]', '[invalid param=value]'],
+            ['[declare]%param%[/declare][invalid param=value]', '[invalid param=value]'],
+            ['[url]http://kowalczyk.cc[/url]', '<a href="http://kowalczyk.cc">http://kowalczyk.cc</a>'],
+            ['[url="http://kowalczyk.cc"]Visit![/url]', '<a href="http://kowalczyk.cc">Visit!</a>'],
+            ['[email]tomasz@kowalczyk.cc[/email]', '<a href="mailto:tomasz@kowalczyk.cc">tomasz@kowalczyk.cc</a>'],
+            ['[email="tomasz@kowalczyk.cc"]Send![/email]', '<a href="mailto:tomasz@kowalczyk.cc">Send!</a>'],
+            ['[email="tomasz@kowalczyk.cc" /]', '<a href="mailto:tomasz@kowalczyk.cc">tomasz@kowalczyk.cc</a>'],
+            ['[b]text[/b]', '<b>text</b>'],
+            ['[bb]text[/bb]', '<b>text</b>'],
+            ['[json arg=val]value[/json]', '{"name":"json","parameters":{"arg":"val"},"content":"value","bbCode":null}'],
+            ['[text arg=val]value[/text]', '[text arg=val]value[/text]'],
+            ['[null arg=val]value[/null]', ''],
+            ['[name /]', 'name'],
+            ['[content]cnt[/content]', 'cnt'],
+            ['[placeholder param=val]%param%[/placeholder]', 'val'],
+            ['[placeholder param=val]%param%[/placeholder]', 'val'],
+            ['[raw][null][content]cnt[/content][name /][/raw]', '[null][content]cnt[/content][name /]'],
+            ['[listing-link id="12345"]Holá[/listing-link]', '[listing-link id="12345"]Holá[/listing-link]'],
+        ];
     }
 
     public function testProcessorKeepsMultibyteTextAroundShortcodes()
     {
-        $parsers = array(
+        $parsers = [
             new RegularParser(),
             new \Thunder\Shortcode\Parser\StackParser(),
             new \Thunder\Shortcode\Parser\HybridParser(),
             new RegexParser(),
             new \Thunder\Shortcode\Parser\WordpressParser(),
-        );
+        ];
         foreach($parsers as $parser) {
             $processor = new Processor($parser, $this->getHandlers());
 
@@ -321,7 +321,7 @@ final class ProcessorTest extends TestCase
         $handlers = $this->getHandlers();
         $handlers->add('offset', function (ProcessedShortcode $s) { return (string)$s->getBaseOffset(); });
 
-        foreach(array(new RegularParser(), new \Thunder\Shortcode\Parser\StackParser(), new \Thunder\Shortcode\Parser\HybridParser()) as $parser) {
+        foreach([new RegularParser(), new \Thunder\Shortcode\Parser\StackParser(), new \Thunder\Shortcode\Parser\HybridParser()] as $parser) {
             $processor = new Processor($parser, $handlers);
             static::assertSame('9', $processor->process('[c x="ż"][offset /][/c]'), get_class($parser));
         }

@@ -21,17 +21,17 @@ final class RegularParser implements ParserInterface
     /** @var non-empty-string */
     private $nameRegex;
     /** @psalm-var list<array{0:int,1:string,2:int}> */
-    private $tokens = array();
+    private $tokens = [];
     /** @var int */
     private $tokensCount = 0;
     /** @var int */
     private $position = 0;
     /** @var int[] */
-    private $backtracks = array();
+    private $backtracks = [];
     /** @var int */
     private $lastBacktrack = 0;
     /** @var array<int,int> */
-    private static $tokenTypes = array(
+    private static $tokenTypes = [
         2 => self::TOKEN_STRING,
         3 => self::TOKEN_WS,
         4 => self::TOKEN_MARKER,
@@ -39,7 +39,7 @@ final class RegularParser implements ParserInterface
         6 => self::TOKEN_SEPARATOR,
         7 => self::TOKEN_OPEN,
         8 => self::TOKEN_CLOSE,
-    );
+    ];
 
     const TOKEN_OPEN = 1;
     const TOKEN_CLOSE = 2;
@@ -61,17 +61,17 @@ final class RegularParser implements ParserInterface
         $this->tokens = $this->tokenize($text);
         // @mago-expect lint:no-ini-set
         $nestingLevel = ini_set('xdebug.max_nesting_level', '-1');
-        $this->backtracks = array();
+        $this->backtracks = [];
         $this->lastBacktrack = 0;
         $this->position = 0;
         $this->tokensCount = \count($this->tokens);
 
-        $shortcodes = array();
+        $shortcodes = [];
         while($this->position < $this->tokensCount) {
             while($this->position < $this->tokensCount && false === $this->lookahead(self::TOKEN_OPEN)) {
                 $this->position++;
             }
-            $names = array();
+            $names = [];
             $this->beginBacktrack();
             $matches = $this->shortcode($names);
             if(false === $matches) {
@@ -131,7 +131,7 @@ final class RegularParser implements ParserInterface
         if($this->match(self::TOKEN_MARKER, true)) {
             if(!$this->match(self::TOKEN_CLOSE, false)) { return false; }
 
-            return array($this->getObject($name, $parameters, $bbCode, $offset, null, $this->getBacktrack()));
+            return [$this->getObject($name, $parameters, $bbCode, $offset, null, $this->getBacktrack())];
         }
 
         // just-closed or with-content
@@ -141,7 +141,7 @@ final class RegularParser implements ParserInterface
 
         // begin inlined content()
         $content = '';
-        $shortcodes = array();
+        $shortcodes = [];
         $closingName = null;
 
         while($this->position < $this->tokensCount) {
@@ -170,7 +170,7 @@ final class RegularParser implements ParserInterface
             // @mago-expect analysis:reference-constraint-violation
             if(false !== ($closingName = $this->close($names))) {
                 $this->backtrack();
-                $shortcodes = array();
+                $shortcodes = [];
                 break;
             }
             $closingName = null;
@@ -195,7 +195,7 @@ final class RegularParser implements ParserInterface
             // @mago-expect analysis:reference-constraint-violation
             array_pop($names);
 
-            return array_merge(array($this->getObject($name, $parameters, $bbCode, $offset, null, $text)), $shortcodes);
+            return array_merge([$this->getObject($name, $parameters, $bbCode, $offset, null, $text)], $shortcodes);
         }
         $content = $this->getBacktrack();
         /** @psalm-suppress RiskyTruthyFalsyComparison */
@@ -203,7 +203,7 @@ final class RegularParser implements ParserInterface
         if(!$this->close($names)) { return false; }
         array_pop($names);
 
-        return array($this->getObject($name, $parameters, $bbCode, $offset, $content, $this->getBacktrack()));
+        return [$this->getObject($name, $parameters, $bbCode, $offset, $content, $this->getBacktrack())];
     }
 
     /**
@@ -224,7 +224,7 @@ final class RegularParser implements ParserInterface
     /** @psalm-return array<string,string|null>|false */
     private function parameters()
     {
-        $parameters = array();
+        $parameters = [];
 
         while(true) {
             $this->match(self::TOKEN_WS, false);
@@ -348,14 +348,14 @@ final class RegularParser implements ParserInterface
             throw new \RuntimeException(sprintf('PCRE failure `%s`.', preg_last_error()));
         }
 
-        $tokens = array();
+        $tokens = [];
         $position = 0;
 
         foreach($matches as $match) {
             $index = count($match) - 1;
             $type = self::$tokenTypes[$index];
             $token = $match[$index];
-            $tokens[] = array($type, $token, $position);
+            $tokens[] = [$type, $token, $position];
             $position += mb_strlen($token, 'utf-8');
         }
 
@@ -381,8 +381,8 @@ final class RegularParser implements ParserInterface
         $length = mb_strlen($syntax->getOpeningTag(), 'utf-8');
         $overlap = $length > 1 ? '|(?='.$quote($syntax->getOpeningTag()).').(?=.{0,'.($length - 2).'}'.$quote($syntax->getOpeningTag()).')' : '';
 
-        $rules = array(
-            '(\\\\.|(?:(?!'.implode('|', array(
+        $rules = [
+            '(\\\\.|(?:(?!'.implode('|', [
                 $quote($syntax->getOpeningTag()),
                 $quote($syntax->getClosingTag()),
                 $quote($syntax->getClosingTagMarker()),
@@ -390,14 +390,14 @@ final class RegularParser implements ParserInterface
                 $quote($syntax->getParameterValueDelimiter()),
                 '\\\\',
                 '\s+',
-            )).').'.$overlap.')++)',
+            ]).').'.$overlap.')++)',
             '(\s+)',
             $group($syntax->getClosingTagMarker()),
             $group($syntax->getParameterValueDelimiter()),
             $group($syntax->getParameterValueSeparator()),
             $group($syntax->getOpeningTag()),
             $group($syntax->getClosingTag()),
-        );
+        ];
 
         return '~('.implode('|', $rules).')~us';
     }

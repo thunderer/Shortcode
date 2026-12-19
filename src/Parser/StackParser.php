@@ -86,7 +86,7 @@ final class StackParser implements ParserInterface
             throw new \RuntimeException(sprintf('PCRE failure `%s`.', preg_last_error()));
         }
         if(0 === $count) {
-            return array();
+            return [];
         }
 
         // pure-ASCII text lets us treat byte offsets as character offsets directly
@@ -95,11 +95,11 @@ final class StackParser implements ParserInterface
         $lastChar = 0;
 
         /** @psalm-var list<StackNode> $nodes */
-        $nodes = array();
+        $nodes = [];
         /** @psalm-var list<int> $stack */
-        $stack = array();
+        $stack = [];
         $depth = 0;
-        $openNames = array();
+        $openNames = [];
         // @mago-expect analysis:mismatched-array-index
         $closeNames = $matches['cname'];
         // @mago-expect analysis:mismatched-array-index
@@ -164,7 +164,7 @@ final class StackParser implements ParserInterface
             // node tuple: [0]name [1]paramsRaw [2]bbCodeRaw [3]offset [4]start
             //   [5]openEnd [6]parent [7]closed [8]closeStart [9]closeEnd [10]selfClosing
             // parameter/bbCode parsing is deferred to build() so absorbed nodes never pay for it
-            $nodes[] = array(
+            $nodes[] = [
                 $names[$index][0],
                 // @mago-expect analysis:redundant-comparison, analysis:redundant-logical-operation
                 isset($paramStrings[$index][1]) && $paramStrings[$index][1] !== -1 ? $paramStrings[$index][0] : '',
@@ -178,7 +178,7 @@ final class StackParser implements ParserInterface
                 $selfClosing ? $byteEnd : null,
                 $selfClosing ? $byteEnd : null,
                 $selfClosing,
-            );
+            ];
 
             if(false === $selfClosing) {
                 $stack[$depth++] = count($nodes) - 1;
@@ -198,12 +198,12 @@ final class StackParser implements ParserInterface
      */
     private function build(array $nodes, string $text): array
     {
-        $shortcodes = array();
+        $shortcodes = [];
         // A node is absorbed (part of a closed ancestor's content) iff its parent is
         // closed or itself absorbed. Parents always precede children, so a single
         // forward pass resolves this in O(1) per node instead of walking ancestors.
         /** @psalm-var array<int,bool> $absorbed */
-        $absorbed = array();
+        $absorbed = [];
         foreach($nodes as $index => $node) {
             $parent = $node[6];
             if(null !== $parent && ($nodes[$parent][7] || $absorbed[$parent])) {
@@ -225,7 +225,7 @@ final class StackParser implements ParserInterface
                 $shortcodeText = substr($text, $node[4], $node[5] - $node[4]);
             }
 
-            $parameters = '' === $node[1] ? array() : $this->parseParameters($node[1]);
+            $parameters = '' === $node[1] ? [] : $this->parseParameters($node[1]);
             $bbCode = null === $node[2] ? null : $this->extractValue($node[2]);
 
             /** @psalm-suppress PossiblyFalseArgument */
@@ -242,10 +242,10 @@ final class StackParser implements ParserInterface
     {
         // @mago-expect analysis:reference-to-undefined-variable
         if('' === $text || false === preg_match_all($this->paramRegex, $text, $matches, PREG_SET_ORDER)) {
-            return array();
+            return [];
         }
 
-        $parameters = array();
+        $parameters = [];
         foreach($matches as $match) {
             if(!isset($match['pn']) || '' === $match['pn']) {
                 continue;

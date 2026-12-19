@@ -10,7 +10,7 @@ use Thunder\Shortcode\Shortcode\ShortcodeInterface;
 final class HandlerContainer implements HandlerContainerInterface
 {
     /** @psalm-var array<string,callable(ShortcodeInterface):string> */
-    private $handlers = array();
+    private $handlers = [];
     /** @psalm-var (callable(ShortcodeInterface):string)|null */
     private $default = null;
 

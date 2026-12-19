@@ -28,7 +28,7 @@ final class EventsTest extends TestCase
         $handlers->add('c', function(ShortcodeInterface $s) use(&$times) { ++$times; return $s->getContent(); });
 
         $events = new EventContainer();
-        $events->addListener(Events::FILTER_SHORTCODES, new FilterRawEventHandler(array('raw')));
+        $events->addListener(Events::FILTER_SHORTCODES, new FilterRawEventHandler(['raw']));
 
         $processor = new Processor(new RegularParser(), $handlers);
         $processor = $processor->withEventContainer($events);
@@ -50,13 +50,13 @@ final class EventsTest extends TestCase
     public function testExceptionOnInvalidFilterShortcodesParent()
     {
         $this->expectException('TypeError');
-        new \Thunder\Shortcode\Event\FilterShortcodesEvent(array(), new \stdClass());
+        new \Thunder\Shortcode\Event\FilterShortcodesEvent([], new \stdClass());
     }
 
     public function testExceptionOnInvalidReplaceShortcodesShortcode()
     {
         $this->expectException('TypeError');
-        new ReplaceShortcodesEvent('text', array(), new \stdClass());
+        new ReplaceShortcodesEvent('text', [], new \stdClass());
     }
 
     public function testStripContentOutsideShortcodes()
@@ -67,7 +67,7 @@ final class EventsTest extends TestCase
         $handlers->add('root', function(ProcessedShortcode $s) { return 'root['.$s->getContent().']'; });
 
         $events = new EventContainer();
-        $events->addListener(Events::REPLACE_SHORTCODES, new ReplaceJoinEventHandler(array('root')));
+        $events->addListener(Events::REPLACE_SHORTCODES, new ReplaceJoinEventHandler(['root']));
 
         $processor = new Processor(new RegularParser(), $handlers);
         $processor = $processor->withEventContainer($events);
@@ -115,12 +115,12 @@ final class EventsTest extends TestCase
     public function testInvalidFilterRawShortcodesNames()
     {
         $this->expectException('InvalidArgumentException');
-        new FilterRawEventHandler(array(new \stdClass()));
+        new FilterRawEventHandler([new \stdClass()]);
     }
 
     public function testInvalidReplaceJoinNames()
     {
         $this->expectException('InvalidArgumentException');
-        new ReplaceJoinEventHandler(array(new \stdClass()));
+        new ReplaceJoinEventHandler([new \stdClass()]);
     }
 }

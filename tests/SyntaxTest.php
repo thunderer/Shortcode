@@ -28,11 +28,11 @@ final class SyntaxTest extends TestCase
 
     public static function provideSyntaxes()
     {
-        return array(
-            array(new Syntax(), '[', ']', '/', '=', '"'),
-            array(new Syntax('[[', ']]', '//', '==', '""'), '[[', ']]', '//', '==', '""'),
-            array(new CommonSyntax(), '[', ']', '/', '=', '"'),
-        );
+        return [
+            [new Syntax(), '[', ']', '/', '=', '"'],
+            [new Syntax('[[', ']]', '//', '==', '""'), '[[', ']]', '//', '==', '""'],
+            [new CommonSyntax(), '[', ']', '/', '=', '"'],
+        ];
     }
 
     /**

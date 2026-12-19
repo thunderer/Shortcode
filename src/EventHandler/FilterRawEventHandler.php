@@ -10,7 +10,7 @@ use Thunder\Shortcode\Event\FilterShortcodesEvent;
 final class FilterRawEventHandler
 {
     /** @var string[] */
-    private $names = array();
+    private $names = [];
 
     public function __construct(array $names)
     {
@@ -28,7 +28,7 @@ final class FilterRawEventHandler
     {
         $parent = $event->getParent();
         if($parent && \in_array($parent->getName(), $this->names, true)) {
-            $event->setShortcodes(array());
+            $event->setShortcodes([]);
 
             return;
         }

@@ -89,7 +89,7 @@ final class Processor implements ProcessorInterface
         $filterEvent = new FilterShortcodesEvent($this->parser->parse($text), $parent);
         $this->dispatchEvent(Events::FILTER_SHORTCODES, $filterEvent);
         $shortcodes = $filterEvent->getShortcodes();
-        $replaces = array();
+        $replaces = [];
         // @mago-expect analysis:invalid-operand
         $baseOffset = $parent && $shortcodes
             ? (int)mb_strpos($parent->getShortcodeText(), $shortcodes[0]->getText(), 0, 'utf-8') - $shortcodes[0]->getOffset() + $parent->getOffset()

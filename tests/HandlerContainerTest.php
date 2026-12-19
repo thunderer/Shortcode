@@ -41,9 +41,9 @@ final class HandlerContainerTest extends TestCase
         $handlers = new HandlerContainer();
         static::assertEmpty($handlers->getNames());
         $handlers->add('code', function(ShortcodeInterface $s) {});
-        static::assertSame(array('code'), $handlers->getNames());
+        static::assertSame(['code'], $handlers->getNames());
         $handlers->addAlias('c', 'code');
-        static::assertSame(array('code', 'c'), $handlers->getNames());
+        static::assertSame(['code', 'c'], $handlers->getNames());
     }
 
     public function testHandlerContainer()

@@ -156,7 +156,7 @@ $events = new EventContainer();
 $events->addListener(Events::FILTER_SHORTCODES, function(FilterShortcodesEvent $event) {
     $parent = $event->getParent();
     if($parent && ($parent->getName() === 'raw' || $parent->hasAncestor('raw'))) {
-        $event->setShortcodes(array());
+        $event->setShortcodes([]);
     }
 });
 
@@ -183,7 +183,7 @@ $facade->addHandler('c', function(ShortcodeInterface $s) { return $s->getContent
 $facade->addEventHandler(Events::FILTER_SHORTCODES, function(FilterShortcodesEvent $event) {
     $parent = $event->getParent();
     if($parent && ($parent->getName() === 'raw' || $parent->hasAncestor('raw'))) {
-        $event->setShortcodes(array());
+        $event->setShortcodes([]);
     }
 });
 
@@ -280,7 +280,7 @@ use Thunder\Shortcode\Serializer\XmlSerializer;
 use Thunder\Shortcode\Serializer\YamlSerializer;
 use Thunder\Shortcode\Shortcode\Shortcode;
 
-$shortcode = new Shortcode('quote', array('name' => 'Thomas'), 'This is a quote!');
+$shortcode = new Shortcode('quote', ['name' => 'Thomas'], 'This is a quote!');
 ```
 
 Text:
@@ -349,7 +349,7 @@ use Thunder\Shortcode\ShortcodeFacade;
 
 $facade = new ShortcodeFacade();
 
-$shortcode = new Shortcode('name', array('arg' => 'val'), 'content', 'bbCode');
+$shortcode = new Shortcode('name', ['arg' => 'val'], 'content', 'bbCode');
 
 $text = $facade->serialize($shortcode, 'text');
 $textShortcode = $facade->unserialize($text, 'text');

@@ -44,16 +44,16 @@ final class ParserBench
 
     public function provideCases(): \Generator
     {
-        $times = array('article' => 8, 'dense' => 60, 'nested' => 50, 'deep' => 10, 'brackets' => 200);
-        $loops = array(
-            'regular' => array('article' => 100, 'dense' => 50, 'nested' => 50, 'deep' => 5, 'brackets' => 10),
-            'regex' => array('article' => 2000, 'dense' => 200, 'nested' => 1000, 'deep' => 2000, 'brackets' => 10),
-            'hybrid' => array('article' => 2000, 'dense' => 200, 'nested' => 500, 'deep' => 200, 'brackets' => 200),
-            'wordpress' => array('article' => 2000, 'dense' => 500, 'nested' => 2000, 'deep' => 5000, 'brackets' => 20),
-        );
+        $times = ['article' => 8, 'dense' => 60, 'nested' => 50, 'deep' => 10, 'brackets' => 200];
+        $loops = [
+            'regular' => ['article' => 100, 'dense' => 50, 'nested' => 50, 'deep' => 5, 'brackets' => 10],
+            'regex' => ['article' => 2000, 'dense' => 200, 'nested' => 1000, 'deep' => 2000, 'brackets' => 10],
+            'hybrid' => ['article' => 2000, 'dense' => 200, 'nested' => 500, 'deep' => 200, 'brackets' => 200],
+            'wordpress' => ['article' => 2000, 'dense' => 500, 'nested' => 2000, 'deep' => 5000, 'brackets' => 20],
+        ];
         foreach($loops as $parser => $texts) {
             foreach($texts as $text => $count) {
-                yield $parser.' '.$text => array('parser' => $parser, 'text' => $text, 'times' => $times[$text], 'loops' => $count);
+                yield $parser.' '.$text => ['parser' => $parser, 'text' => $text, 'times' => $times[$text], 'loops' => $count];
             }
         }
     }

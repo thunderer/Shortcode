@@ -34,28 +34,28 @@ final class SerializerTest extends TestCase
 
     public static function provideShortcodes()
     {
-        $shortcodes = array(
-            new Shortcode('x', array(), null),
-            new Shortcode('x', array('arg' => 'val'), null),
-            new Shortcode('x', array('arg' => null), null),
-            new Shortcode('x', array('arg' => ''), null),
-            new Shortcode('x', array('arg' => 'val'), 'cnt'),
-            new Shortcode('x', array('5' => 'val'), null),
-            new ParsedShortcode(new Shortcode('self-closed', array(), null), '[self-closed /]', 0),
-            new Shortcode('self-closed', array(), null, 'bb code'."\n".' value'),
-        );
+        $shortcodes = [
+            new Shortcode('x', [], null),
+            new Shortcode('x', ['arg' => 'val'], null),
+            new Shortcode('x', ['arg' => null], null),
+            new Shortcode('x', ['arg' => ''], null),
+            new Shortcode('x', ['arg' => 'val'], 'cnt'),
+            new Shortcode('x', ['5' => 'val'], null),
+            new ParsedShortcode(new Shortcode('self-closed', [], null), '[self-closed /]', 0),
+            new Shortcode('self-closed', [], null, 'bb code'."\n".' value'),
+        ];
 
-        $serializers = array(
+        $serializers = [
             new TextSerializer(),
             new JsonSerializer(),
             new XmlSerializer(),
             new YamlSerializer(),
-        );
+        ];
 
-        $tests = array();
+        $tests = [];
         foreach($shortcodes as $shortcode) {
             foreach($serializers as $serializer) {
-                $tests[] = array($serializer, $shortcode);
+                $tests[] = [$serializer, $shortcode];
             }
         }
 
@@ -78,26 +78,26 @@ final class SerializerTest extends TestCase
 
     public static function provideUnserialized()
     {
-        return array(
-            array(new JsonSerializer(), new Shortcode('x', array(), null), '{"name":"x"}'),
-            array(new JsonSerializer(), new Shortcode('x', array('arg' => 'val'), null), '{"name":"x","parameters":{"arg":"val"}}'),
-            array(new JsonSerializer(), new Shortcode('x', array(), 'cnt'), '{"name":"x","content":"cnt"}'),
-            array(new JsonSerializer(), new Shortcode('x', array(), '5', '6'), '{"name":"x","content":5,"bbCode":6}'),
-            array(new YamlSerializer(), new Shortcode('x', array(), null), 'name: x'),
-            array(new YamlSerializer(), new Shortcode('x', array('arg' => 'val'), null), 'name: x'."\n".'parameters:'."\n".'  arg: val'),
-            array(new YamlSerializer(), new Shortcode('x', array(), 'cnt'), 'name: x'."\n".'content: cnt'),
-            array(new YamlSerializer(), new Shortcode('x', array(), '5', '6'), 'name: x'."\n".'content: 5'."\n".'bbCode: 6'),
-            array(new XmlSerializer(), new Shortcode('x', array(), null), '<shortcode name="x"></shortcode>'),
-            array(new XmlSerializer(), new Shortcode('x', array('arg' => 'val'), null), '<shortcode name="x"><parameters><parameter name="arg">val</parameter></parameters></shortcode>'),
-            array(new XmlSerializer(), new Shortcode('x', array(), 'cnt'), '<shortcode name="x"><content>cnt</content></shortcode>'),
-        );
+        return [
+            [new JsonSerializer(), new Shortcode('x', [], null), '{"name":"x"}'],
+            [new JsonSerializer(), new Shortcode('x', ['arg' => 'val'], null), '{"name":"x","parameters":{"arg":"val"}}'],
+            [new JsonSerializer(), new Shortcode('x', [], 'cnt'), '{"name":"x","content":"cnt"}'],
+            [new JsonSerializer(), new Shortcode('x', [], '5', '6'), '{"name":"x","content":5,"bbCode":6}'],
+            [new YamlSerializer(), new Shortcode('x', [], null), 'name: x'],
+            [new YamlSerializer(), new Shortcode('x', ['arg' => 'val'], null), 'name: x'."\n".'parameters:'."\n".'  arg: val'],
+            [new YamlSerializer(), new Shortcode('x', [], 'cnt'), 'name: x'."\n".'content: cnt'],
+            [new YamlSerializer(), new Shortcode('x', [], '5', '6'), 'name: x'."\n".'content: 5'."\n".'bbCode: 6'],
+            [new XmlSerializer(), new Shortcode('x', [], null), '<shortcode name="x"></shortcode>'],
+            [new XmlSerializer(), new Shortcode('x', ['arg' => 'val'], null), '<shortcode name="x"><parameters><parameter name="arg">val</parameter></parameters></shortcode>'],
+            [new XmlSerializer(), new Shortcode('x', [], 'cnt'), '<shortcode name="x"><content>cnt</content></shortcode>'],
+        ];
     }
 
     public function testJsonSerializerWithInvalidUtf8()
     {
         $serializer = new JsonSerializer();
 
-        static::assertSame('', $serializer->serialize(new Shortcode('x', array(), "\xff")));
+        static::assertSame('', $serializer->serialize(new Shortcode('x', [], "\xff")));
     }
 
     /**
@@ -117,38 +117,38 @@ final class SerializerTest extends TestCase
         $text = new TextSerializer();
         $json = new JsonSerializer();
 
-        return array(
-            array($text, '[sc /] c [xx]', 'InvalidArgumentException'),
-            array($text, '[/sc]', 'InvalidArgumentException'),
-            array($json, '{}', 'InvalidArgumentException'),
-            array($json, '', 'InvalidArgumentException'),
-            array($json, '{"name":"x","parameters":null}', 'InvalidArgumentException'),
-            array($json, '{"name":"x","parameters":{"key":[]}}', 'InvalidArgumentException'),
-            array($json, '{"name":5,"parameters":{},"content":null}', 'InvalidArgumentException'),
-            array($json, '{"name":"x","parameters":{},"content":[]}', 'InvalidArgumentException'),
-            array($json, '{"name":"x","parameters":{},"content":null,"bbCode":[]}', 'InvalidArgumentException'),
-            array($yaml, 'shortcode: ', 'InvalidArgumentException'),
-            array($yaml, 'name: 5', 'InvalidArgumentException'),
-            array($yaml, 'name: x'."\n".'content: []', 'InvalidArgumentException'),
-            array($yaml, 'name: x'."\n".'bbCode: []', 'InvalidArgumentException'),
-            array($yaml, '', 'InvalidArgumentException'),
-            array($yaml, 'name: x'."\n".'parameters: string', 'InvalidArgumentException'),
-            array($xml, '<shortcode />', 'InvalidArgumentException'),
-            array($xml, '<shortcode name=""><content>sss</content></shortcode>', 'InvalidArgumentException'),
-            array($xml, '<shortcode name="x"><parameters><parameter>xx</parameter></parameters><content>sss</content></shortcode>', 'InvalidArgumentException'),
-            array($xml, '<shortcode name="x"><parameters><parameter name="">xx</parameter></parameters><content>sss</content></shortcode>', 'InvalidArgumentException'),
-            array($xml, '<shortcode name="x"><parameters><parameter name=>xx</parameter></parameters><content>sss</content></shortcode>', 'InvalidArgumentException'),
-            array($xml, '<invalid />', 'InvalidArgumentException'),
-            array($xml, '', 'InvalidArgumentException'),
-        );
+        return [
+            [$text, '[sc /] c [xx]', 'InvalidArgumentException'],
+            [$text, '[/sc]', 'InvalidArgumentException'],
+            [$json, '{}', 'InvalidArgumentException'],
+            [$json, '', 'InvalidArgumentException'],
+            [$json, '{"name":"x","parameters":null}', 'InvalidArgumentException'],
+            [$json, '{"name":"x","parameters":{"key":[]}}', 'InvalidArgumentException'],
+            [$json, '{"name":5,"parameters":{},"content":null}', 'InvalidArgumentException'],
+            [$json, '{"name":"x","parameters":{},"content":[]}', 'InvalidArgumentException'],
+            [$json, '{"name":"x","parameters":{},"content":null,"bbCode":[]}', 'InvalidArgumentException'],
+            [$yaml, 'shortcode: ', 'InvalidArgumentException'],
+            [$yaml, 'name: 5', 'InvalidArgumentException'],
+            [$yaml, 'name: x'."\n".'content: []', 'InvalidArgumentException'],
+            [$yaml, 'name: x'."\n".'bbCode: []', 'InvalidArgumentException'],
+            [$yaml, '', 'InvalidArgumentException'],
+            [$yaml, 'name: x'."\n".'parameters: string', 'InvalidArgumentException'],
+            [$xml, '<shortcode />', 'InvalidArgumentException'],
+            [$xml, '<shortcode name=""><content>sss</content></shortcode>', 'InvalidArgumentException'],
+            [$xml, '<shortcode name="x"><parameters><parameter>xx</parameter></parameters><content>sss</content></shortcode>', 'InvalidArgumentException'],
+            [$xml, '<shortcode name="x"><parameters><parameter name="">xx</parameter></parameters><content>sss</content></shortcode>', 'InvalidArgumentException'],
+            [$xml, '<shortcode name="x"><parameters><parameter name=>xx</parameter></parameters><content>sss</content></shortcode>', 'InvalidArgumentException'],
+            [$xml, '<invalid />', 'InvalidArgumentException'],
+            [$xml, '', 'InvalidArgumentException'],
+        ];
     }
 
     public function testTextSerializerParametersAndBbCode()
     {
         $serializer = new TextSerializer();
 
-        $this->assertSame('[n=bb a=1 b=2 /]', $serializer->serialize(new Shortcode('n', array('a' => '1', 'b' => '2'), null, 'bb')));
-        $this->assertSame('[n a=żółć /]', $serializer->serialize(new Shortcode('n', array('a' => 'żółć'), null)));
+        $this->assertSame('[n=bb a=1 b=2 /]', $serializer->serialize(new Shortcode('n', ['a' => '1', 'b' => '2'], null, 'bb')));
+        $this->assertSame('[n a=żółć /]', $serializer->serialize(new Shortcode('n', ['a' => 'żółć'], null)));
     }
 
     public function testExceptionOnInvalidTextSerializerSyntax()
@@ -162,7 +162,7 @@ final class SerializerTest extends TestCase
         $serializer = new XmlSerializer();
         $previous = libxml_use_internal_errors();
 
-        foreach(array(true, false) as $mode) {
+        foreach([true, false] as $mode) {
             libxml_use_internal_errors($mode);
             try {
                 $serializer->unserialize('<shortcode');

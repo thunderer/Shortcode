@@ -13,6 +13,6 @@ final class Events
     /** @return string[] */
     public static function getEvents(): array
     {
-        return array(static::FILTER_SHORTCODES, static::REPLACE_SHORTCODES);
+        return [static::FILTER_SHORTCODES, static::REPLACE_SHORTCODES];
     }
 }

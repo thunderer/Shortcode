@@ -10,7 +10,7 @@ use Thunder\Shortcode\Event\ReplaceShortcodesEvent;
 final class ReplaceJoinEventHandler
 {
     /** @var string[] */
-    private $names = array();
+    private $names = [];
 
     public function __construct(array $names)
     {
@@ -28,7 +28,7 @@ final class ReplaceJoinEventHandler
     {
         $shortcode = $event->getShortcode();
         if($shortcode && in_array($shortcode->getName(), $this->names)) {
-            $replaces = array();
+            $replaces = [];
             foreach($event->getReplacements() as $r) {
                 $replaces[] = $r->getReplacement();
             }

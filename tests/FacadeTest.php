@@ -40,7 +40,7 @@ final class FacadeTest extends TestCase
     {
         $facade = new ShortcodeFacade();
         $facade->addHandler('n', function (ShortcodeInterface $s) { return $s->getName(); });
-        $facade->addEventHandler(Events::FILTER_SHORTCODES, new FilterRawEventHandler(array('raw')));
+        $facade->addEventHandler(Events::FILTER_SHORTCODES, new FilterRawEventHandler(['raw']));
 
         $this->assertSame('[raw] [n] [/raw]', $facade->process('[raw] [n] [/raw]'));
     }
@@ -49,7 +49,7 @@ final class FacadeTest extends TestCase
     {
         $facade = new ShortcodeFacade();
 
-        $s = new Shortcode('c', array(), null);
+        $s = new Shortcode('c', [], null);
         $this->assertSame('[c /]', $facade->serializeToText($s));
         $this->assertSame('c', $facade->unserializeFromText('[c]')->getName());
         $this->assertSame('[c /]', $facade->serialize($s, 'text'));
@@ -96,7 +96,7 @@ EOF;
     {
         $this->expectException('InvalidArgumentException');
         $facade = new ShortcodeFacade();
-        $facade->serialize(new Shortcode('name', array(), null), 'invalid');
+        $facade->serialize(new Shortcode('name', [], null), 'invalid');
     }
 
     public function testInvalidUnserializationFormatException()

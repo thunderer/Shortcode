@@ -8,7 +8,6 @@ includes = ["vendor"]
 minimum-fail-level = "note"
 
 [linter.rules]
-array-style = { style = "long" }
 cyclomatic-complexity = { exclude = ["src/Parser/StackParser.php", "src/Parser/RegexParser.php", "src/Parser/RegularParser.php", "src/Parser/WordpressParser.php", "src/Processor/Processor.php"] }
 halstead = { exclude = ["src/Parser/StackParser.php", "src/Parser/RegularParser.php", "src/Processor/Processor.php", "src/Utility/RegexBuilderUtility.php"] }
 literal-named-argument = { enabled = false }

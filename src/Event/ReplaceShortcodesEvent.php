@@ -19,7 +19,7 @@ final class ReplaceShortcodesEvent
     /** @var string */
     private $text;
     /** @var ReplacedShortcode[] */
-    private $replacements = array();
+    private $replacements = [];
     /** @var string|null */
     private $result;
 

@@ -96,7 +96,7 @@ final class XmlSerializer implements SerializerInterface
         // @mago-expect analysis:mixed-argument
         $content = $this->getValue($xpath->query('/shortcode/content'));
 
-        $parameters = array();
+        $parameters = [];
         // @mago-expect analysis:mixed-assignment
         $elements = $xpath->query('/shortcode/parameters/parameter');
         // @mago-expect analysis:mixed-operand

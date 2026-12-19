@@ -10,7 +10,7 @@ abstract class AbstractShortcode
     /** @var string */
     protected $name;
     /** @psalm-var array<string,string|null> */
-    protected $parameters = array();
+    protected $parameters = [];
     /** @var string|null */
     protected $content;
     /** @var string|null */

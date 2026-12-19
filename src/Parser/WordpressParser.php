@@ -36,7 +36,7 @@ final class WordpressParser implements ParserInterface
     private static $argumentsRegex = '/([\w-]+)\s*=\s*"([^"]*)"(?:\s|$)|([\w-]+)\s*=\s*\'([^\']*)\'(?:\s|$)|([\w-]+)\s*=\s*([^\s\'"]+)(?:\s|$)|"([^"]*)"(?:\s|$)|(\S+)(?:\s|$)/';
 
     /** @var string[] */
-    private $names = array();
+    private $names = [];
 
     public function __construct()
     {
@@ -75,7 +75,7 @@ final class WordpressParser implements ParserInterface
         // @mago-expect analysis:reference-to-undefined-variable
         preg_match_all($regex, $text, $matches, PREG_OFFSET_CAPTURE);
 
-        $shortcodes = array();
+        $shortcodes = [];
         $count = count($matches[0]);
         $lastByteOffset = 0;
         $lastCharacterOffset = 0;
@@ -107,10 +107,10 @@ final class WordpressParser implements ParserInterface
 
         // @mago-expect analysis:reference-to-undefined-variable
         if(!preg_match_all(static::$argumentsRegex, $text, $matches, PREG_SET_ORDER)) {
-            return ltrim($text) ? array(ltrim($text) => null) : array();
+            return ltrim($text) ? [ltrim($text) => null] : [];
         }
 
-        $parameters = array();
+        $parameters = [];
         foreach($matches as $match) {
             if(!empty($match[1])) {
                 $parameters[strtolower($match[1])] = stripcslashes($match[2]);
