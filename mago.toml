@@ -17,7 +17,6 @@ no-empty = { exclude = ["src/Handler/DeclareHandler.php", "src/HandlerContainer/
 no-isset = { exclude = ["src/Parser/StackParser.php", "src/Parser/RegexParser.php", "src/Parser/WordpressParser.php"] }
 no-redundant-block = { exclude = ["src/Parser/RegularParser.php"] }
 prefer-arrow-function = { enabled = false }
-prefer-static-closure = { enabled = false }
 str-contains = { enabled = false }
 strict-behavior = { enabled = false }
 too-many-methods = { exclude = ["src/Parser/RegularParser.php", "src/Processor/Processor.php", "src/ShortcodeFacade.php"] }

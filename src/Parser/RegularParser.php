@@ -362,10 +362,10 @@ final class RegularParser implements ParserInterface
     /** @return non-empty-string */
     private function prepareLexer(SyntaxInterface $syntax): string
     {
-        $group = function(string $text): string {
+        $group = static function(string $text): string {
             return '('.preg_quote($text, '~').')';
         };
-        $quote = function(string $text): string {
+        $quote = static function(string $text): string {
             return preg_quote($text, '~');
         };
 
