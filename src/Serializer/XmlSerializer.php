@@ -74,11 +74,13 @@ final class XmlSerializer implements SerializerInterface
     {
         $xml = new \DOMDocument();
         $internalErrors = libxml_use_internal_errors(true);
-        if(!$text || !$xml->loadXML($text)) {
+        try {
+            if(!$text || !$xml->loadXML($text)) {
+                throw new \InvalidArgumentException('Failed to parse provided XML!');
+            }
+        } finally {
             libxml_use_internal_errors($internalErrors);
-            throw new \InvalidArgumentException('Failed to parse provided XML!');
         }
-        libxml_use_internal_errors($internalErrors);
 
         $xpath = new \DOMXPath($xml);
         // @mago-expect analysis:mixed-assignment

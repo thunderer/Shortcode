@@ -67,27 +67,30 @@ final class RegularParser implements ParserInterface
         $this->tokensCount = \count($this->tokens);
 
         $shortcodes = [];
-        while($this->position < $this->tokensCount) {
-            while($this->position < $this->tokensCount && false === $this->lookahead(self::TOKEN_OPEN)) {
-                $this->position++;
-            }
-            $names = [];
-            $this->beginBacktrack();
-            $matches = $this->shortcode($names);
-            if(false === $matches) {
-                $this->backtrack();
-                $this->match(null, true);
-                continue;
-            }
-            if(\is_array($matches)) {
-                foreach($matches as $shortcode) {
-                    $shortcodes[] = $shortcode;
+        try {
+            while($this->position < $this->tokensCount) {
+                while($this->position < $this->tokensCount && false === $this->lookahead(self::TOKEN_OPEN)) {
+                    $this->position++;
+                }
+                $names = [];
+                $this->beginBacktrack();
+                $matches = $this->shortcode($names);
+                if(false === $matches) {
+                    $this->backtrack();
+                    $this->match(null, true);
+                    continue;
+                }
+                if(\is_array($matches)) {
+                    foreach($matches as $shortcode) {
+                        $shortcodes[] = $shortcode;
+                    }
                 }
             }
-        }
-        if(false !== $nestingLevel) {
-            // @mago-expect lint:no-ini-set
-            ini_set('xdebug.max_nesting_level', $nestingLevel);
+        } finally {
+            if(false !== $nestingLevel) {
+                // @mago-expect lint:no-ini-set
+                ini_set('xdebug.max_nesting_level', $nestingLevel);
+            }
         }
 
         return $shortcodes;
