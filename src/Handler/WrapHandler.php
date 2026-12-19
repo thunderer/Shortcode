@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Handler;
 
 use Thunder\Shortcode\Shortcode\ShortcodeInterface;
@@ -13,18 +14,13 @@ final class WrapHandler
     /** @var string */
     private $after;
 
-    /**
-     * @param string $before
-     * @param string $after
-     */
-    public function __construct($before, $after)
+    public function __construct(string $before, string $after)
     {
         $this->before = $before;
         $this->after = $after;
     }
 
-    /** @return self */
-    public static function createBold()
+    public static function createBold(): self
     {
         return new self('<b>', '</b>');
     }
@@ -32,12 +28,8 @@ final class WrapHandler
     /**
      * [b]content[b]
      * [strong]content[/strong]
-     *
-     * @param ShortcodeInterface $shortcode
-     *
-     * @return string
      */
-    public function __invoke(ShortcodeInterface $shortcode)
+    public function __invoke(ShortcodeInterface $shortcode): string
     {
         return $this->before.(string)$shortcode->getContent().$this->after;
     }

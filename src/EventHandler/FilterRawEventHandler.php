@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\EventHandler;
 
 use Thunder\Shortcode\Event\FilterShortcodesEvent;
@@ -9,7 +10,7 @@ use Thunder\Shortcode\Event\FilterShortcodesEvent;
 final class FilterRawEventHandler
 {
     /** @var string[] */
-    private $names = array();
+    private $names = [];
 
     public function __construct(array $names)
     {
@@ -23,11 +24,11 @@ final class FilterRawEventHandler
         }
     }
 
-    public function __invoke(FilterShortcodesEvent $event)
+    public function __invoke(FilterShortcodesEvent $event): void
     {
         $parent = $event->getParent();
         if($parent && \in_array($parent->getName(), $this->names, true)) {
-            $event->setShortcodes(array());
+            $event->setShortcodes([]);
 
             return;
         }

@@ -2,10 +2,12 @@
 namespace Thunder\Shortcode\Tests;
 
 use Composer\InstalledVersions;
+use PHPUnit\Framework\TestCase;
 use Thunder\Shortcode\EventHandler\FilterRawEventHandler;
 use Thunder\Shortcode\Events;
 use Thunder\Shortcode\HandlerContainer\HandlerContainer;
 use Thunder\Shortcode\Parser\RegexParser;
+use Thunder\Shortcode\Shortcode\ParsedShortcodeInterface;
 use Thunder\Shortcode\Shortcode\Shortcode;
 use Thunder\Shortcode\Shortcode\ShortcodeInterface;
 use Thunder\Shortcode\ShortcodeFacade;
@@ -14,9 +16,9 @@ use Thunder\Shortcode\Syntax\CommonSyntax;
 /**
  * @author Tomasz Kowalczyk <tomasz@kowalczyk.cc>
  */
-final class FacadeTest extends AbstractTestCase
+final class FacadeTest extends TestCase
 {
-    public function testFacade()
+    public function testFacade(): void
     {
         $handlers = new HandlerContainer();
         $handlers
@@ -32,23 +34,23 @@ final class FacadeTest extends AbstractTestCase
         $this->assertSame('c', $facade->process('[c]c[/c]'));
 
         $shortcodes = $facade->parse('[b]');
-        $this->assertInstanceOf('Thunder\\Shortcode\\Shortcode\\ParsedShortcodeInterface', $shortcodes[0]);
+        $this->assertInstanceOf(ParsedShortcodeInterface::class, $shortcodes[0]);
     }
 
-    public function testFacadeEvents()
+    public function testFacadeEvents(): void
     {
         $facade = new ShortcodeFacade();
         $facade->addHandler('n', function (ShortcodeInterface $s) { return $s->getName(); });
-        $facade->addEventHandler(Events::FILTER_SHORTCODES, new FilterRawEventHandler(array('raw')));
+        $facade->addEventHandler(Events::FILTER_SHORTCODES, new FilterRawEventHandler(['raw']));
 
         $this->assertSame('[raw] [n] [/raw]', $facade->process('[raw] [n] [/raw]'));
     }
 
-    public function testSerialization()
+    public function testSerialization(): void
     {
         $facade = new ShortcodeFacade();
 
-        $s = new Shortcode('c', array(), null);
+        $s = new Shortcode('c', [], null);
         $this->assertSame('[c /]', $facade->serializeToText($s));
         $this->assertSame('c', $facade->unserializeFromText('[c]')->getName());
         $this->assertSame('[c /]', $facade->serialize($s, 'text'));
@@ -91,16 +93,16 @@ EOF;
         $this->assertSame('c', $facade->unserialize($xml, 'xml')->getName());
     }
 
-    public function testInvalidSerializationFormatException()
+    public function testInvalidSerializationFormatException(): void
     {
-        $this->willThrowException('InvalidArgumentException');
+        $this->expectException(\InvalidArgumentException::class);
         $facade = new ShortcodeFacade();
-        $facade->serialize(new Shortcode('name', array(), null), 'invalid');
+        $facade->serialize(new Shortcode('name', [], null), 'invalid');
     }
 
-    public function testInvalidUnserializationFormatException()
+    public function testInvalidUnserializationFormatException(): void
     {
-        $this->willThrowException('InvalidArgumentException');
+        $this->expectException(\InvalidArgumentException::class);
         $facade = new ShortcodeFacade();
         $facade->unserialize('[c]', 'invalid');
     }

@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Handler;
 
 use Thunder\Shortcode\Shortcode\ShortcodeInterface;
@@ -12,15 +13,11 @@ final class EmailHandler
      * [email="example@example.org"]Contact me![/email]
      * [email="example@example.org" /]
      * [email]example@example.org[/email]
-     *
-     * @param ShortcodeInterface $shortcode
-     *
-     * @return string
      */
-    public function __invoke(ShortcodeInterface $shortcode)
+    public function __invoke(ShortcodeInterface $shortcode): string
     {
-        $email = null !== $shortcode->getBbCode() ? $shortcode->getBbCode() : $shortcode->getContent();
-        $content = $shortcode->getContent() === null ? $email : $shortcode->getContent();
+        $email = $shortcode->getBbCode() ?? $shortcode->getContent();
+        $content = $shortcode->getContent() ?? $email;
 
         return '<a href="mailto:'.(string)$email.'">'.(string)$content.'</a>';
     }

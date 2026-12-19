@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Handler;
 
 use Thunder\Shortcode\Serializer\SerializerInterface;
@@ -26,12 +27,8 @@ final class SerializerHandler
      * [xml arg=val]content[/xml]
      * [yaml arg=val /]
      * [yaml arg=val]content[/yaml]
-     *
-     * @param ShortcodeInterface $shortcode
-     *
-     * @return string
      */
-    public function __invoke(ShortcodeInterface $shortcode)
+    public function __invoke(ShortcodeInterface $shortcode): string
     {
         return $this->serializer->serialize($shortcode);
     }

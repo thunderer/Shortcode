@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Serializer;
 
 use Thunder\Shortcode\Shortcode\ShortcodeInterface;
@@ -12,17 +13,13 @@ interface SerializerInterface
      * Serializes Shortcode class instance into given format
      *
      * @param ShortcodeInterface $shortcode Instance to serialize
-     *
-     * @return string
      */
-    public function serialize(ShortcodeInterface $shortcode);
+    public function serialize(ShortcodeInterface $shortcode): string;
 
     /**
      * Loads back Shortcode instance from serialized format
      *
-     * @param string $text
-     *
      * @return ShortcodeInterface
      */
-    public function unserialize($text);
+    public function unserialize(string $text): ShortcodeInterface;
 }

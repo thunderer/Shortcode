@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Handler;
 
 use Thunder\Shortcode\Shortcode\ProcessedShortcode;
@@ -14,12 +15,8 @@ final class RawHandler
 
     /**
      * [raw]any content [with] or [without /] shortcodes[/raw]
-     *
-     * @param ProcessedShortcode $shortcode
-     *
-     * @return string
      */
-    public function __invoke(ProcessedShortcode $shortcode)
+    public function __invoke(ProcessedShortcode $shortcode): string
     {
         return $shortcode->getTextContent();
     }

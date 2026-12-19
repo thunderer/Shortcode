@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Parser;
 
 use Thunder\Shortcode\HandlerContainer\HandlerContainer;
@@ -13,7 +14,7 @@ use Thunder\Shortcode\Utility\RegexBuilderUtility;
  * This is a direct port of WordPress' shortcode parser with code copied from
  * its latest release (4.3.1 at the moment) adjusted to conform to this library.
  * Main regex was copied from get_shortcode_regex(), changed to handle all
- * shortcode names and folded into single string ($shortcodeRegex property),
+ * shortcode names and folded into single string (SHORTCODE_REGEX constant),
  * method parseParameters() is a copy of function shortcode_parse_atts(). Code
  * was only structurally refactored for better readability. Read the comment
  * at the bottom of ParserTest::provideShortcodes() to understand the
@@ -29,30 +30,23 @@ use Thunder\Shortcode\Utility\RegexBuilderUtility;
  */
 final class WordpressParser implements ParserInterface
 {
-    /** @var non-empty-string */
-    private static $shortcodeRegex = '/\\[(\\[?)(<NAMES>)(?![\\w-])([^\\]\\/]*(?:\\/(?!\\])[^\\]\\/]*)*?)(?:(\\/)\\]|\\](?:([^\\[]*+(?:\\[(?!\\/\\2\\])[^\\[]*+)*+)\\[\\/\\2\\])?)(\\]?)/s';
-    /** @var non-empty-string */
-    private static $argumentsRegex = '/([\w-]+)\s*=\s*"([^"]*)"(?:\s|$)|([\w-]+)\s*=\s*\'([^\']*)\'(?:\s|$)|([\w-]+)\s*=\s*([^\s\'"]+)(?:\s|$)|"([^"]*)"(?:\s|$)|(\S+)(?:\s|$)/';
+    private const SHORTCODE_REGEX = '/\\[(\\[?)(<NAMES>)(?![\\w-])([^\\]\\/]*(?:\\/(?!\\])[^\\]\\/]*)*?)(?:(\\/)\\]|\\](?:([^\\[]*+(?:\\[(?!\\/\\2\\])[^\\[]*+)*+)\\[\\/\\2\\])?)(\\]?)/s';
+    private const ARGUMENTS_REGEX = '/([\w-]+)\s*=\s*"([^"]*)"(?:\s|$)|([\w-]+)\s*=\s*\'([^\']*)\'(?:\s|$)|([\w-]+)\s*=\s*([^\s\'"]+)(?:\s|$)|"([^"]*)"(?:\s|$)|(\S+)(?:\s|$)/';
 
     /** @var string[] */
-    private $names = array();
+    private $names = [];
 
     public function __construct()
     {
     }
 
-    /** @return self */
-    public static function createFromHandlers(HandlerContainer $handlers)
+    public static function createFromHandlers(HandlerContainer $handlers): self
     {
-        return static::createFromNames($handlers->getNames());
+        return self::createFromNames($handlers->getNames());
     }
 
-    /**
-     * @param string[] $names
-     *
-     * @return self
-     */
-    public static function createFromNames(array $names)
+    /** @param string[] $names */
+    public static function createFromNames(array $names): self
     {
         foreach($names as $name) {
             /** @psalm-suppress DocblockTypeContradiction, RedundantConditionGivenDocblockType */
@@ -68,34 +62,29 @@ final class WordpressParser implements ParserInterface
         return $self;
     }
 
-    /**
-     * @param string $text
-     *
-     * @return ParsedShortcode[]
-     */
-    public function parse($text)
+    /** @return ParsedShortcode[] */
+    public function parse(string $text): array
     {
         $names = $this->names
-            ? implode('|', array_map(function($name) { return preg_quote($name, '/'); }, $this->names))
+            ? implode('|', array_map(static function(string $name): string { return preg_quote($name, '/'); }, $this->names))
             : RegexBuilderUtility::buildNameRegex();
         /** @var non-empty-string $regex */
-        $regex = str_replace('<NAMES>', $names, static::$shortcodeRegex);
+        $regex = str_replace('<NAMES>', $names, self::SHORTCODE_REGEX);
         // @mago-expect analysis:reference-to-undefined-variable
-        preg_match_all($regex, $text, $matches, PREG_OFFSET_CAPTURE);
+        preg_match_all($regex, $text, $matches, PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL);
 
-        $shortcodes = array();
+        // @mago-expect analysis:docblock-type-mismatch
+        /** @psalm-var array{0:list<array{0:string,1:int}>,2:list<array{0:string,1:int}>,3:list<array{0:string,1:int}>,5:list<array{0:string|null,1:int}|null>} $matches */
+        $shortcodes = [];
         $count = count($matches[0]);
         $lastByteOffset = 0;
         $lastCharacterOffset = 0;
         for($i = 0; $i < $count; $i++) {
             $name = $matches[2][$i][0];
-            $parameters = static::parseParameters($matches[3][$i][0]);
-            // @mago-expect analysis:redundant-comparison, analysis:redundant-condition
-            $content = $matches[5][$i][1] !== -1 ? $matches[5][$i][0] : null;
-            $match = $matches[0][$i][0];
-            $byteOffset = $matches[0][$i][1];
+            $parameters = self::parseParameters($matches[3][$i][0]);
+            $content = $matches[5][$i][0] ?? null;
+            [$match, $byteOffset] = $matches[0][$i];
             if($byteOffset > $lastByteOffset) {
-                // @mago-expect analysis:invalid-operand, analysis:possibly-invalid-operand, analysis:possibly-invalid-argument, analysis:mixed-argument
                 $lastCharacterOffset += mb_strlen(substr($text, $lastByteOffset, $byteOffset - $lastByteOffset), 'utf-8');
                 $lastByteOffset = $byteOffset;
             }
@@ -108,23 +97,17 @@ final class WordpressParser implements ParserInterface
         return $shortcodes;
     }
 
-    /**
-     * @param string $text
-     *
-     * @psalm-return array<string,string|null>
-     */
-    private static function parseParameters($text)
+    /** @psalm-return array<string,string|null> */
+    private static function parseParameters(string $text): array
     {
-        $text = preg_replace('/[\x{00a0}\x{200b}]+/u', ' ', $text);
+        $text = (string)preg_replace('/[\x{00a0}\x{200b}]+/u', ' ', $text);
 
-        // @mago-expect analysis:reference-to-undefined-variable, analysis:possibly-null-argument
-        if(!preg_match_all(static::$argumentsRegex, $text, $matches, PREG_SET_ORDER)) {
-            // @mago-expect analysis:possibly-null-argument
-            // @mago-expect analysis:possibly-null-argument
-            return ltrim($text) ? array(ltrim($text) => null) : array();
+        // @mago-expect analysis:reference-to-undefined-variable
+        if(!preg_match_all(self::ARGUMENTS_REGEX, $text, $matches, PREG_SET_ORDER)) {
+            return ltrim($text) ? [ltrim($text) => null] : [];
         }
 
-        $parameters = array();
+        $parameters = [];
         foreach($matches as $match) {
             if(!empty($match[1])) {
                 $parameters[strtolower($match[1])] = stripcslashes($match[2]);
@@ -140,8 +123,8 @@ final class WordpressParser implements ParserInterface
         }
 
         foreach($parameters as $key => $value) {
-            // NOTE: the `?: ''` fallback is the only change from the way WordPress parses shortcodes to satisfy Psalm's PossiblyNullArgument
-            $value = $value ?: '';
+            // NOTE: the `?? ''` fallback is the only change from the way WordPress parses shortcodes to satisfy Psalm's PossiblyNullArgument
+            $value = $value ?? '';
             if(false !== strpos($value, '<') && 1 !== preg_match('/^[^<]*+(?:<[^>]*+>[^<]*+)*+$/', $value)) {
                 $parameters[$key] = '';
             }

@@ -57,14 +57,14 @@ final class ProcessorBench
 
     public function provideCases(): \Generator
     {
-        $times = array('article' => 8, 'dense' => 250, 'nested' => 50, 'deep' => 1);
-        $loops = array(
-            'regular' => array('article' => 50, 'dense' => 2, 'nested' => 10, 'deep' => 2),
-            'hybrid' => array('article' => 200, 'dense' => 2, 'nested' => 50, 'deep' => 20),
-        );
+        $times = ['article' => 8, 'dense' => 250, 'nested' => 50, 'deep' => 1];
+        $loops = [
+            'regular' => ['article' => 50, 'dense' => 2, 'nested' => 10, 'deep' => 2],
+            'hybrid' => ['article' => 200, 'dense' => 2, 'nested' => 50, 'deep' => 20],
+        ];
         foreach($loops as $parser => $texts) {
             foreach($texts as $text => $count) {
-                yield $parser.' '.$text => array('parser' => $parser, 'text' => $text, 'times' => $times[$text], 'loops' => $count);
+                yield $parser.' '.$text => ['parser' => $parser, 'text' => $text, 'times' => $times[$text], 'loops' => $count];
             }
         }
     }

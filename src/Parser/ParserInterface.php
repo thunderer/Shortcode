@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Parser;
 
 use Thunder\Shortcode\Shortcode\ParsedShortcodeInterface;
@@ -11,9 +12,7 @@ interface ParserInterface
     /**
      * Parse single shortcode match into object
      *
-     * @param string $text
-     *
      * @return ParsedShortcodeInterface[]
      */
-    public function parse($text);
+    public function parse(string $text): array;
 }

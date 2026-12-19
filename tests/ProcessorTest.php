@@ -2,6 +2,7 @@
 namespace Thunder\Shortcode\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 use Thunder\Shortcode\Event\FilterShortcodesEvent;
 use Thunder\Shortcode\EventContainer\EventContainer;
 use Thunder\Shortcode\Events;
@@ -32,7 +33,7 @@ use Thunder\Shortcode\Tests\Fake\ReverseShortcode;
 /**
  * @author Tomasz Kowalczyk <tomasz@kowalczyk.cc>
  */
-final class ProcessorTest extends AbstractTestCase
+final class ProcessorTest extends TestCase
 {
     private function getHandlers()
     {
@@ -52,7 +53,7 @@ final class ProcessorTest extends AbstractTestCase
         return $handlers;
     }
 
-    public function testReplaceWithoutContentOffset()
+    public function testReplaceWithoutContentOffset(): void
     {
         $text = ' [x value=" [name]yyy[/name] "] [name]yyy[/name] [/x] ';
         $result = ' [x value=" [name]yyy[/name] "] name [/x] ';
@@ -69,7 +70,7 @@ final class ProcessorTest extends AbstractTestCase
      * @dataProvider provideTexts
      */
     #[DataProvider('provideTexts')]
-    public function testProcessorProcess($text, $result)
+    public function testProcessorProcess($text, $result): void
     {
         $processor = new Processor(new RegexParser(), $this->getHandlers());
 
@@ -78,28 +79,28 @@ final class ProcessorTest extends AbstractTestCase
 
     public static function provideTexts()
     {
-        return array(
-            array('[name]', 'name'),
-            array('[content]random[/content]', 'random'),
-            array('[content]象形字[/content]', '象形字'),
-            array('xxx [content]象形字[/content] yyy', 'xxx 象形字 yyy'),
-            array('xxx [content]ąćęłńóśżź ąćęłńóśżź[/content] yyy', 'xxx ąćęłńóśżź ąćęłńóśżź yyy'),
-            array('[name]random[/other]', 'namerandom[/other]'),
-            array('[name][other]random[/other]', 'name[other]random[/other]'),
-            array('[content]random-[name]-random[/content]', 'random-name-random'),
-            array('random [content]other[/content] various', 'random other various'),
-            array('x [content]a-[name]-b[/content] y', 'x a-name-b y'),
-            array('x [c]a-[n][/n]-b[/c] y', 'x a-n-b y'),
-            array('x [content]a-[c]v[/c]-b[/content] y', 'x a-v-b y'),
-            array('x [html]bold[/html] z', 'x [html]bold[/html] z'),
-            array('x [reverse]abc xyz[/reverse] z', 'x zyx cba z'),
-            array('x [i /][i]i[/i][i /][i]i[/i][i /] z', 'x [i /][i]i[/i][i /][i]i[/i][i /] z'),
-            array('x [url url="http://giggle.com/search" /] z', 'x <a href="http://giggle.com/search">http://giggle.com/search</a> z'),
-            array('x [url="http://giggle.com/search"] z', 'x <a href="http://giggle.com/search">http://giggle.com/search</a> z'),
-            );
+        return [
+            ['[name]', 'name'],
+            ['[content]random[/content]', 'random'],
+            ['[content]象形字[/content]', '象形字'],
+            ['xxx [content]象形字[/content] yyy', 'xxx 象形字 yyy'],
+            ['xxx [content]ąćęłńóśżź ąćęłńóśżź[/content] yyy', 'xxx ąćęłńóśżź ąćęłńóśżź yyy'],
+            ['[name]random[/other]', 'namerandom[/other]'],
+            ['[name][other]random[/other]', 'name[other]random[/other]'],
+            ['[content]random-[name]-random[/content]', 'random-name-random'],
+            ['random [content]other[/content] various', 'random other various'],
+            ['x [content]a-[name]-b[/content] y', 'x a-name-b y'],
+            ['x [c]a-[n][/n]-b[/c] y', 'x a-n-b y'],
+            ['x [content]a-[c]v[/c]-b[/content] y', 'x a-v-b y'],
+            ['x [html]bold[/html] z', 'x [html]bold[/html] z'],
+            ['x [reverse]abc xyz[/reverse] z', 'x zyx cba z'],
+            ['x [i /][i]i[/i][i /][i]i[/i][i /] z', 'x [i /][i]i[/i][i /][i]i[/i][i /] z'],
+            ['x [url url="http://giggle.com/search" /] z', 'x <a href="http://giggle.com/search">http://giggle.com/search</a> z'],
+            ['x [url="http://giggle.com/search"] z', 'x <a href="http://giggle.com/search">http://giggle.com/search</a> z'],
+            ];
     }
 
-    public function testProcessorParentContext()
+    public function testProcessorParentContext(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('outer', function (ProcessedShortcode $s) {
@@ -118,7 +119,7 @@ final class ProcessorTest extends AbstractTestCase
         static::assertSame($result.$result, $processor->process($text.$text));
     }
 
-    public function testReplacesLongerThanInputText()
+    public function testReplacesLongerThanInputText(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('x', function() { return '<length>'; });
@@ -127,7 +128,7 @@ final class ProcessorTest extends AbstractTestCase
         static::assertSame('<length><length><length>', $processor->process('[x][x][x]'));
     }
 
-    public function testReplacesAroundMultibyteText()
+    public function testReplacesAroundMultibyteText(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('a', function(ShortcodeInterface $s) { return '<'.$s->getContent().'>'; });
@@ -145,24 +146,23 @@ final class ProcessorTest extends AbstractTestCase
      * @dataProvider provideShortcodesFromListener
      */
     #[DataProvider('provideShortcodesFromListener')]
-    public function testReplacesShortcodesFromListener($text, array $shortcodes, $result)
+    public function testReplacesShortcodesFromListener($text, array $shortcodes, $result): void
     {
         static::assertSame($result, $this->processShortcodesFromListener($text, $shortcodes));
     }
 
     public static function provideShortcodesFromListener()
     {
-        return array(
-            array('x [a] y [b] z', array(array('B', '[b]', 8), array('AAAA', '[a]', 2)), 'x AAAA yB] z'),
-            array('x [a] y [b] z', array(array('AAAA', '[a]', 2), array('AAAA', '[a]', 2), array('B', '[b]', 8), array('B', '[b]', 8)), 'x AAAAA y B'),
-            array('x [a] y [b] z', array(array('AAAA', '[a]', -11), array('B', '[b]', -5)), 'AAAAa] y B z'),
-            array('x [a] y [b] z', array(array('AAAA', '[a] y', 2), array('B', 'y [b]', 6)), 'x AAAA z'),
-            array('x [a] y [a] z', array(array('A', 'żżż', 2), array('A', 'żżż', 8)), 'x A y A z'),
-            array('ąąą', array(array('X', '', 4), array('YYY', '', 5), array('ZZZ', '', 6)), 'ąąąZXZYYYZ'),
-            array('x [a] y', array(array('R', '[a]', null)), '' === mb_substr('a', 0, null, 'utf-8') ? 'Ra] y' : 'x [a] yRa] y'),
-            array(str_repeat("\xfc\x84\x80\x80\x80\x80", 5), array(array('R', str_repeat("\xfc\x84\x80\x80\x80\x80", 5), 0)), 'R'),
-            array('x [a] y', array(array(null, '[a]', 2)), 'x  y'),
-        );
+        return [
+            ['x [a] y [b] z', [['B', '[b]', 8], ['AAAA', '[a]', 2]], 'x AAAA yB] z'],
+            ['x [a] y [b] z', [['AAAA', '[a]', 2], ['AAAA', '[a]', 2], ['B', '[b]', 8], ['B', '[b]', 8]], 'x AAAAA y B'],
+            ['x [a] y [b] z', [['AAAA', '[a]', -11], ['B', '[b]', -5]], 'AAAAa] y B z'],
+            ['x [a] y [b] z', [['AAAA', '[a] y', 2], ['B', 'y [b]', 6]], 'x AAAA z'],
+            ['x [a] y [a] z', [['A', 'żżż', 2], ['A', 'żżż', 8]], 'x A y A z'],
+            ['ąąą', [['X', '', 4], ['YYY', '', 5], ['ZZZ', '', 6]], 'ąąąZXZYYYZ'],
+            [str_repeat("\xfc\x84\x80\x80\x80\x80", 5), [['R', str_repeat("\xfc\x84\x80\x80\x80\x80", 5), 0]], 'R'],
+            ['x [a] y', [[null, '[a]', 2]], 'x  y'],
+        ];
     }
 
     /**
@@ -174,7 +174,7 @@ final class ProcessorTest extends AbstractTestCase
      * @dataProvider provideInvalidUtf8ShortcodesFromListener
      */
     #[DataProvider('provideInvalidUtf8ShortcodesFromListener')]
-    public function testReplacesInvalidUtf8ShortcodesFromListener($text, array $shortcodes, $walkResult, $decodeResult)
+    public function testReplacesInvalidUtf8ShortcodesFromListener($text, array $shortcodes, $walkResult, $decodeResult): void
     {
         $result = "\xe2A" === mb_substr("\xe2A", 0, 1, 'utf-8') ? $walkResult : $decodeResult;
 
@@ -183,10 +183,10 @@ final class ProcessorTest extends AbstractTestCase
 
     public static function provideInvalidUtf8ShortcodesFromListener()
     {
-        return array(
-            array("\xffa [a] \xff", array(array('R', '[a]', 3)), "\xffa R \xff", '?a R ?'),
-            array('x [a] y [b] z', array(array('A', '[a]', 2), array("\xff", '[b]', 8)), "x A y \xff z", 'x A y ? z'),
-        );
+        return [
+            ["\xffa [a] \xff", [['R', '[a]', 3]], "\xffa R \xff", '?a R ?'],
+            ['x [a] y [b] z', [['A', '[a]', 2], ["\xff", '[b]', 8]], "x A y \xff z", 'x A y ? z'],
+        ];
     }
 
     private function processShortcodesFromListener($text, array $shortcodes)
@@ -195,9 +195,9 @@ final class ProcessorTest extends AbstractTestCase
         $handlers->setDefault(function(ShortcodeInterface $s) { return $s->getParameter('r'); });
         $events = new EventContainer();
         $events->addListener(Events::FILTER_SHORTCODES, function(FilterShortcodesEvent $event) use($shortcodes) {
-            $parsed = array();
-            foreach($shortcodes as $shortcode) {
-                $parsed[] = new ParsedShortcode(new Shortcode('r', array('r' => $shortcode[0]), null), $shortcode[1], $shortcode[2]);
+            $parsed = [];
+            foreach($shortcodes as [$replacement, $shortcodeText, $offset]) {
+                $parsed[] = new ParsedShortcode(new Shortcode('r', ['r' => $replacement], null), $shortcodeText, $offset);
             }
             $event->setShortcodes($parsed);
         });
@@ -206,7 +206,7 @@ final class ProcessorTest extends AbstractTestCase
         return $processor->withEventContainer($events)->process($text);
     }
 
-    public function testProcessorWithoutRecursion()
+    public function testProcessorWithoutRecursion(): void
     {
         $processor = new Processor(new RegexParser(), $this->getHandlers());
         $text = 'x [content]a-[name][/name]-b[/content] y';
@@ -214,7 +214,7 @@ final class ProcessorTest extends AbstractTestCase
         static::assertSame('x a-[name][/name]-b y', $processor->withRecursionDepth(0)->process($text));
     }
 
-    public function testProcessContentIfHasChildHandlerButNotParent()
+    public function testProcessContentIfHasChildHandlerButNotParent(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('valid', function (ShortcodeInterface $s) { return $s->getName(); });
@@ -226,7 +226,7 @@ final class ProcessorTest extends AbstractTestCase
         static::assertSame('x [invalid   ] [valid /] [/invalid] y', $processor->withAutoProcessContent(false)->process($text));
     }
 
-    public function testProcessorWithoutContentAutoProcessing()
+    public function testProcessorWithoutContentAutoProcessing(): void
     {
         $processor = new Processor(new RegexParser(), $this->getHandlers());
         $text = 'x [content]a-[name][/name]-b[/content] y';
@@ -234,7 +234,7 @@ final class ProcessorTest extends AbstractTestCase
         static::assertSame('x a-[name][/name]-b y', $processor->withAutoProcessContent(false)->process($text));
     }
 
-    public function testProcessorShortcodePositions()
+    public function testProcessorShortcodePositions(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('p', function (ProcessedShortcode $s) { return $s->getPosition(); });
@@ -251,7 +251,7 @@ final class ProcessorTest extends AbstractTestCase
      * @dataProvider provideBuiltInTests
      */
     #[DataProvider('provideBuiltInTests')]
-    public function testBuiltInHandlers($text, $result)
+    public function testBuiltInHandlers($text, $result): void
     {
         $handlers = new HandlerContainer();
         $handlers
@@ -274,38 +274,41 @@ final class ProcessorTest extends AbstractTestCase
 
     public static function provideBuiltInTests()
     {
-        return array(
-            array('[declare date]%year%.%month%.%day%[/declare][date year=2015 month=08 day=26]', '2015.08.26'),
-            array('[declare sample]%param%[/declare][invalid param=value]', '[invalid param=value]'),
-            array('[declare]%param%[/declare][invalid param=value]', '[invalid param=value]'),
-            array('[url]http://kowalczyk.cc[/url]', '<a href="http://kowalczyk.cc">http://kowalczyk.cc</a>'),
-            array('[url="http://kowalczyk.cc"]Visit![/url]', '<a href="http://kowalczyk.cc">Visit!</a>'),
-            array('[email]tomasz@kowalczyk.cc[/email]', '<a href="mailto:tomasz@kowalczyk.cc">tomasz@kowalczyk.cc</a>'),
-            array('[email="tomasz@kowalczyk.cc"]Send![/email]', '<a href="mailto:tomasz@kowalczyk.cc">Send!</a>'),
-            array('[email="tomasz@kowalczyk.cc" /]', '<a href="mailto:tomasz@kowalczyk.cc">tomasz@kowalczyk.cc</a>'),
-            array('[b]text[/b]', '<b>text</b>'),
-            array('[bb]text[/bb]', '<b>text</b>'),
-            array('[json arg=val]value[/json]', '{"name":"json","parameters":{"arg":"val"},"content":"value","bbCode":null}'),
-            array('[text arg=val]value[/text]', '[text arg=val]value[/text]'),
-            array('[null arg=val]value[/null]', ''),
-            array('[name /]', 'name'),
-            array('[content]cnt[/content]', 'cnt'),
-            array('[placeholder param=val]%param%[/placeholder]', 'val'),
-            array('[placeholder param=val]%param%[/placeholder]', 'val'),
-            array('[raw][null][content]cnt[/content][name /][/raw]', '[null][content]cnt[/content][name /]'),
-            array('[listing-link id="12345"]Holá[/listing-link]', '[listing-link id="12345"]Holá[/listing-link]'),
-        );
+        return [
+            ['[declare date]%year%.%month%.%day%[/declare][date year=2015 month=08 day=26]', '2015.08.26'],
+            ['[declare 5]%param%[/declare][5 param=value]', 'value'],
+            ['[declare sample]%5%[/declare][sample 5=value]', 'value'],
+            ['[placeholder 5=value]%5%[/placeholder]', 'value'],
+            ['[declare sample]%param%[/declare][invalid param=value]', '[invalid param=value]'],
+            ['[declare]%param%[/declare][invalid param=value]', '[invalid param=value]'],
+            ['[url]http://kowalczyk.cc[/url]', '<a href="http://kowalczyk.cc">http://kowalczyk.cc</a>'],
+            ['[url="http://kowalczyk.cc"]Visit![/url]', '<a href="http://kowalczyk.cc">Visit!</a>'],
+            ['[email]tomasz@kowalczyk.cc[/email]', '<a href="mailto:tomasz@kowalczyk.cc">tomasz@kowalczyk.cc</a>'],
+            ['[email="tomasz@kowalczyk.cc"]Send![/email]', '<a href="mailto:tomasz@kowalczyk.cc">Send!</a>'],
+            ['[email="tomasz@kowalczyk.cc" /]', '<a href="mailto:tomasz@kowalczyk.cc">tomasz@kowalczyk.cc</a>'],
+            ['[b]text[/b]', '<b>text</b>'],
+            ['[bb]text[/bb]', '<b>text</b>'],
+            ['[json arg=val]value[/json]', '{"name":"json","parameters":{"arg":"val"},"content":"value","bbCode":null}'],
+            ['[text arg=val]value[/text]', '[text arg=val]value[/text]'],
+            ['[null arg=val]value[/null]', ''],
+            ['[name /]', 'name'],
+            ['[content]cnt[/content]', 'cnt'],
+            ['[placeholder param=val]%param%[/placeholder]', 'val'],
+            ['[placeholder param=val]%param%[/placeholder]', 'val'],
+            ['[raw][null][content]cnt[/content][name /][/raw]', '[null][content]cnt[/content][name /]'],
+            ['[listing-link id="12345"]Holá[/listing-link]', '[listing-link id="12345"]Holá[/listing-link]'],
+        ];
     }
 
-    public function testProcessorKeepsMultibyteTextAroundShortcodes()
+    public function testProcessorKeepsMultibyteTextAroundShortcodes(): void
     {
-        $parsers = array(
+        $parsers = [
             new RegularParser(),
             new \Thunder\Shortcode\Parser\StackParser(),
             new \Thunder\Shortcode\Parser\HybridParser(),
             new RegexParser(),
             new \Thunder\Shortcode\Parser\WordpressParser(),
-        );
+        ];
         foreach($parsers as $parser) {
             $processor = new Processor($parser, $this->getHandlers());
 
@@ -315,18 +318,18 @@ final class ProcessorTest extends AbstractTestCase
         }
     }
 
-    public function testBaseOffsetCountsCharacters()
+    public function testBaseOffsetCountsCharacters(): void
     {
         $handlers = $this->getHandlers();
         $handlers->add('offset', function (ProcessedShortcode $s) { return (string)$s->getBaseOffset(); });
 
-        foreach(array(new RegularParser(), new \Thunder\Shortcode\Parser\StackParser(), new \Thunder\Shortcode\Parser\HybridParser()) as $parser) {
+        foreach([new RegularParser(), new \Thunder\Shortcode\Parser\StackParser(), new \Thunder\Shortcode\Parser\HybridParser()] as $parser) {
             $processor = new Processor($parser, $handlers);
             static::assertSame('9', $processor->process('[c x="ż"][offset /][/c]'), get_class($parser));
         }
     }
 
-    public function testProcessorDeclare()
+    public function testProcessorDeclare(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('declare', function (ProcessedShortcode $s) use ($handlers) {
@@ -347,7 +350,7 @@ final class ProcessorTest extends AbstractTestCase
             ')));
     }
 
-    public function testBaseOffset()
+    public function testBaseOffset(): void
     {
         $handlers = new HandlerContainer();
         $handlers->setDefault(function(ProcessedShortcode $s) {
@@ -358,7 +361,7 @@ final class ProcessorTest extends AbstractTestCase
         static::assertSame('[0][3] ’[8][11]’ [20]', $processor->process('[a][b] ’[c][d]’ [/b][e]'));
     }
 
-    public function testProcessorIterative()
+    public function testProcessorIterative(): void
     {
         $handlers = new HandlerContainer();
         $handlers
@@ -380,35 +383,42 @@ final class ProcessorTest extends AbstractTestCase
         static::assertSame('x abcde y', $processor->process('x [c]a[d]b[e]c[/e]d[/d]e[/c] y'));
     }
 
-    public function testExceptionOnInvalidRecursionDepth()
+    public function testExceptionOnInvalidRecursionDepth(): void
     {
         $processor = new Processor(new RegularParser(), new HandlerContainer());
-        $this->willThrowException('InvalidArgumentException');
+        $this->expectException(\TypeError::class);
         $processor->withRecursionDepth(new \stdClass());
     }
 
-    public function testExceptionOnInvalidMaxIterations()
+    public function testExceptionOnInvalidMaxIterations(): void
     {
         $processor = new Processor(new RegularParser(), new HandlerContainer());
-        $this->willThrowException('InvalidArgumentException');
+        $this->expectException(\TypeError::class);
         $processor->withMaxIterations(new \stdClass());
     }
 
-    public function testExceptionOnInvalidAutoProcessFlag()
+    public function testExceptionOnInvalidAutoProcessFlag(): void
     {
         $processor = new Processor(new RegularParser(), new HandlerContainer());
-        $this->willThrowException('InvalidArgumentException');
+        $this->expectException(\TypeError::class);
         $processor->withAutoProcessContent(new \stdClass());
     }
 
-    public function testExceptionOnZeroMaxIterations()
+    public function testExceptionOnNegativeRecursionDepth(): void
     {
         $processor = new Processor(new RegularParser(), new HandlerContainer());
-        $this->willThrowException('InvalidArgumentException');
+        $this->expectException(\InvalidArgumentException::class);
+        $processor->withRecursionDepth(-1);
+    }
+
+    public function testExceptionOnZeroMaxIterations(): void
+    {
+        $processor = new Processor(new RegularParser(), new HandlerContainer());
+        $this->expectException(\InvalidArgumentException::class);
         $processor->withMaxIterations(0);
     }
 
-    public function testProcessorWithersReturnNewInstance()
+    public function testProcessorWithersReturnNewInstance(): void
     {
         $processor = new Processor(new RegularParser(), new HandlerContainer());
 
@@ -418,7 +428,7 @@ final class ProcessorTest extends AbstractTestCase
         static::assertNotSame($processor, $processor->withEventContainer(new \Thunder\Shortcode\EventContainer\EventContainer()));
     }
 
-    public function testIterationsStopWhenTextDoesNotChange()
+    public function testIterationsStopWhenTextDoesNotChange(): void
     {
         $calls = 0;
         $handlers = new HandlerContainer();
@@ -430,7 +440,7 @@ final class ProcessorTest extends AbstractTestCase
         static::assertSame(1, $calls);
     }
 
-    public function testDefaultHandler()
+    public function testDefaultHandler(): void
     {
         $handlers = new HandlerContainer();
         $handlers->setDefault(function (ShortcodeInterface $s) { return $s->getName(); });
@@ -439,7 +449,7 @@ final class ProcessorTest extends AbstractTestCase
         static::assertSame('namerandom', $processor->process('[name][other][/name][random]'));
     }
 
-    public function testStripOuter()
+    public function testStripOuter(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('q', function(ShortcodeInterface $s) {
@@ -460,7 +470,7 @@ final class ProcessorTest extends AbstractTestCase
         static::assertSame('x ab c y', $processor->process('x [p] [q]a[/q] [q]b [q]c[/q][/q] [/p] y'));
     }
 
-    public function testOriginalContent()
+    public function testOriginalContent(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('p', function(ProcessedShortcode $s) { return $s->getTextContent(); });
@@ -470,7 +480,7 @@ final class ProcessorTest extends AbstractTestCase
         static::assertSame('x  [q]a[/q] [q]b[/q]  y', $processor->process('x [p] [q]a[/q] [q]b[/q] [/p] y'));
     }
 
-    public function testMultipleParent()
+    public function testMultipleParent(): void
     {
         $parents = 0;
         $handlers = new HandlerContainer();
@@ -482,7 +492,7 @@ final class ProcessorTest extends AbstractTestCase
         static::assertSame(3, $parents);
     }
 
-    public function testPreventInfiniteLoop()
+    public function testPreventInfiniteLoop(): void
     {
         $handlers = new HandlerContainer();
         $handlers
@@ -497,7 +507,7 @@ final class ProcessorTest extends AbstractTestCase
         static::assertSame('[self]', $processor->process('[random]'));
     }
 
-    public function testValidProcessAfterHandlerRemoval()
+    public function testValidProcessAfterHandlerRemoval(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('name', function(ShortcodeInterface $s) { return $s->getName(); });
@@ -510,7 +520,7 @@ final class ProcessorTest extends AbstractTestCase
         static::assertSame('[name]', $processor->process('[name]'));
     }
 
-    public function testProcessorStartsIterationNumberAtOne()
+    public function testProcessorStartsIterationNumberAtOne(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('n', function(ShortcodeInterface $s) { return (string)$s->getIterationNumber(); });

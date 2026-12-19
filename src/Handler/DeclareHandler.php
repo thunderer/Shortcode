@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Handler;
 
 use Thunder\Shortcode\HandlerContainer\HandlerContainer;
@@ -14,8 +15,7 @@ final class DeclareHandler
     /** @var string */
     private $delimiter;
 
-    /** @param string $delimiter */
-    public function __construct(HandlerContainer $container, $delimiter = '%')
+    public function __construct(HandlerContainer $container, string $delimiter = '%')
     {
         $this->handlers = $container;
         $this->delimiter = $delimiter;
@@ -24,23 +24,22 @@ final class DeclareHandler
     /**
      * [declare name]Your name is %value%[/declare]
      * [name value="Thomas" /]
-     *
-     * @param ShortcodeInterface $shortcode
      */
-    public function __invoke(ShortcodeInterface $shortcode)
+    public function __invoke(ShortcodeInterface $shortcode): void
     {
         $args = $shortcode->getParameters();
         if(empty($args)) {
             return;
         }
         $keys = array_keys($args);
-        $name = array_shift($keys);
+        /** @psalm-suppress RedundantCast */
+        // @mago-expect analysis:redundant-cast
+        $name = (string)array_shift($keys);
         $content = (string)$shortcode->getContent();
-        $delimiter = $this->delimiter;
 
-        $this->handlers->add($name, function(ShortcodeInterface $shortcode) use($content, $delimiter) {
+        $this->handlers->add($name, function(ShortcodeInterface $shortcode) use($content): string {
             $args = $shortcode->getParameters();
-            $keys = array_map(function($key) use($delimiter) { return $delimiter.$key.$delimiter; }, array_keys($args));
+            $keys = array_map(function(string $key): string { return $this->delimiter.$key.$this->delimiter; }, array_keys($args));
             /** @var string[] $values */
             $values = array_values($args);
 

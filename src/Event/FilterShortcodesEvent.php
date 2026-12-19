@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Event;
 
 use Thunder\Shortcode\Shortcode\ParsedShortcodeInterface;
@@ -16,54 +17,36 @@ final class FilterShortcodesEvent
     /** @var ProcessedShortcode|null */
     private $parent;
     /** @var ParsedShortcodeInterface[] */
-    private $shortcodes = array();
+    private $shortcodes = [];
 
-    /**
-     * @param ParsedShortcodeInterface[] $shortcodes
-     * @param ProcessedShortcode|null $parent
-     */
-    public function __construct(array $shortcodes, $parent = null)
+    /** @param ParsedShortcodeInterface[] $shortcodes */
+    public function __construct(array $shortcodes, ?ProcessedShortcode $parent = null)
     {
-        // @mago-expect analysis:redundant-comparison, analysis:redundant-logical-operation, analysis:impossible-condition
-        if(null !== $parent && false === $parent instanceof ProcessedShortcode) {
-            throw new \LogicException('Parameter $parent must be an instance of ProcessedShortcode.');
-        }
-
         $this->parent = $parent;
         $this->setShortcodes($shortcodes);
     }
 
     /** @return ParsedShortcodeInterface[] */
-    public function getShortcodes()
+    public function getShortcodes(): array
     {
         return $this->shortcodes;
     }
 
-    /** @return ProcessedShortcode|null */
-    public function getParent()
+    public function getParent(): ?ProcessedShortcode
     {
         return $this->parent;
     }
 
-    /**
-     * @param ParsedShortcodeInterface[] $shortcodes
-     *
-     * @return void
-     */
-    public function setShortcodes(array $shortcodes)
+    /** @param ParsedShortcodeInterface[] $shortcodes */
+    public function setShortcodes(array $shortcodes): void
     {
-        $this->shortcodes = array();
+        $this->shortcodes = [];
         foreach($shortcodes as $shortcode) {
             $this->addShortcode($shortcode);
         }
     }
 
-    /**
-     * @param ParsedShortcodeInterface $shortcode
-     *
-     * @return void
-     */
-    private function addShortcode(ParsedShortcodeInterface $shortcode)
+    private function addShortcode(ParsedShortcodeInterface $shortcode): void
     {
         $this->shortcodes[] = $shortcode;
     }

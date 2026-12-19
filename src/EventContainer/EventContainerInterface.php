@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\EventContainer;
 
 /**
@@ -6,10 +7,6 @@ namespace Thunder\Shortcode\EventContainer;
  */
 interface EventContainerInterface
 {
-    /**
-     * @param string $event
-     *
-     * @return callable[]
-     */
-    public function getListeners($event);
+    /** @return callable[] */
+    public function getListeners(string $event): array;
 }

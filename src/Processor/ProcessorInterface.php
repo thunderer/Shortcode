@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Processor;
 
 /**
@@ -13,5 +14,5 @@ interface ProcessorInterface
      *
      * @return string Text with replaced shortcodes
      */
-    public function process($text);
+    public function process(string $text): string;
 }

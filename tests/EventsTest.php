@@ -1,6 +1,7 @@
 <?php
 namespace Thunder\Shortcode\Tests;
 
+use PHPUnit\Framework\TestCase;
 use Thunder\Shortcode\Event\ReplaceShortcodesEvent;
 use Thunder\Shortcode\EventContainer\EventContainer;
 use Thunder\Shortcode\EventHandler\FilterRawEventHandler;
@@ -16,9 +17,9 @@ use Thunder\Shortcode\Shortcode\ShortcodeInterface;
 /**
  * @author Tomasz Kowalczyk <tomasz@kowalczyk.cc>
  */
-final class EventsTest extends AbstractTestCase
+final class EventsTest extends TestCase
 {
-    public function testRaw()
+    public function testRaw(): void
     {
         $times = 0;
         $handlers = new HandlerContainer();
@@ -27,7 +28,7 @@ final class EventsTest extends AbstractTestCase
         $handlers->add('c', function(ShortcodeInterface $s) use(&$times) { ++$times; return $s->getContent(); });
 
         $events = new EventContainer();
-        $events->addListener(Events::FILTER_SHORTCODES, new FilterRawEventHandler(array('raw')));
+        $events->addListener(Events::FILTER_SHORTCODES, new FilterRawEventHandler(['raw']));
 
         $processor = new Processor(new RegularParser(), $handlers);
         $processor = $processor->withEventContainer($events);
@@ -37,7 +38,7 @@ final class EventsTest extends AbstractTestCase
         $this->assertEquals(2, $times);
     }
 
-    public function testEventContainerKeepsAllListeners()
+    public function testEventContainerKeepsAllListeners(): void
     {
         $events = new EventContainer();
         $events->addListener(Events::FILTER_SHORTCODES, function() {});
@@ -46,19 +47,19 @@ final class EventsTest extends AbstractTestCase
         $this->assertCount(2, $events->getListeners(Events::FILTER_SHORTCODES));
     }
 
-    public function testExceptionOnInvalidFilterShortcodesParent()
+    public function testExceptionOnInvalidFilterShortcodesParent(): void
     {
-        $this->willThrowException('LogicException');
-        new \Thunder\Shortcode\Event\FilterShortcodesEvent(array(), new \stdClass());
+        $this->expectException(\TypeError::class);
+        new \Thunder\Shortcode\Event\FilterShortcodesEvent([], new \stdClass());
     }
 
-    public function testExceptionOnInvalidReplaceShortcodesShortcode()
+    public function testExceptionOnInvalidReplaceShortcodesShortcode(): void
     {
-        $this->willThrowException('LogicException');
-        new ReplaceShortcodesEvent('text', array(), new \stdClass());
+        $this->expectException(\TypeError::class);
+        new ReplaceShortcodesEvent('text', [], new \stdClass());
     }
 
-    public function testStripContentOutsideShortcodes()
+    public function testStripContentOutsideShortcodes(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('name', function(ShortcodeInterface $s) { return $s->getName(); });
@@ -66,7 +67,7 @@ final class EventsTest extends AbstractTestCase
         $handlers->add('root', function(ProcessedShortcode $s) { return 'root['.$s->getContent().']'; });
 
         $events = new EventContainer();
-        $events->addListener(Events::REPLACE_SHORTCODES, new ReplaceJoinEventHandler(array('root')));
+        $events->addListener(Events::REPLACE_SHORTCODES, new ReplaceJoinEventHandler(['root']));
 
         $processor = new Processor(new RegularParser(), $handlers);
         $processor = $processor->withEventContainer($events);
@@ -74,7 +75,7 @@ final class EventsTest extends AbstractTestCase
         $this->assertSame('a root[name name name] b', $processor->process('a [root]x [name] c[content] [name /] [/content] y[name/][/root] b'));
     }
 
-    public function testDefaultApplier()
+    public function testDefaultApplier(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('name', function(ShortcodeInterface $s) { return $s->getName(); });
@@ -97,22 +98,29 @@ final class EventsTest extends AbstractTestCase
         $this->assertSame('a root[x name c name  y] b', $processor->process('a [root]x [name] c[content] [name /] [/content] y[/root] b'));
     }
 
-    public function testExceptionOnHandlerForUnknownEvent()
+    public function testExceptionOnHandlerForUnknownEvent(): void
     {
         $events = new EventContainer();
-        $this->willThrowException('InvalidArgumentException');
+        $this->expectException(\InvalidArgumentException::class);
         $events->addListener('invalid', function() {});
     }
 
-    public function testInvalidFilterRawShortcodesNames()
+    public function testExceptionOnInvalidListener(): void
     {
-        $this->willThrowException('InvalidArgumentException');
-        new FilterRawEventHandler(array(new \stdClass()));
+        $events = new EventContainer();
+        $this->expectException(\TypeError::class);
+        $events->addListener(Events::FILTER_SHORTCODES, new \stdClass());
     }
 
-    public function testInvalidReplaceJoinNames()
+    public function testInvalidFilterRawShortcodesNames(): void
     {
-        $this->willThrowException('InvalidArgumentException');
-        new ReplaceJoinEventHandler(array(new \stdClass()));
+        $this->expectException(\InvalidArgumentException::class);
+        new FilterRawEventHandler([new \stdClass()]);
+    }
+
+    public function testInvalidReplaceJoinNames(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        new ReplaceJoinEventHandler([new \stdClass()]);
     }
 }

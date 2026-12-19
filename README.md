@@ -31,7 +31,7 @@ Each part is described in the dedicated section in this document.
 
 ## Installation
 
-There are no required dependencies and all PHP versions from 5.3 up to latest 8.x are tested ([5.3-7.3](https://github.com/thunderer/Shortcode/actions/workflows/test-old.yaml), [7.4+](https://github.com/thunderer/Shortcode/actions/workflows/test.yaml)) and supported. This library is available on Composer/Packagist as `thunderer/shortcode`, to install it execute:
+There are no required dependencies and all PHP versions from 7.2 up to latest 8.x are tested ([7.2-7.3](https://github.com/thunderer/Shortcode/actions/workflows/test-old.yaml), [7.4+](https://github.com/thunderer/Shortcode/actions/workflows/test.yaml)) and supported. This library is available on Composer/Packagist as `thunderer/shortcode`, to install it execute:
 
 ```
 composer require thunderer/shortcode=^0.8
@@ -156,7 +156,7 @@ $events = new EventContainer();
 $events->addListener(Events::FILTER_SHORTCODES, function(FilterShortcodesEvent $event) {
     $parent = $event->getParent();
     if($parent && ($parent->getName() === 'raw' || $parent->hasAncestor('raw'))) {
-        $event->setShortcodes(array());
+        $event->setShortcodes([]);
     }
 });
 
@@ -183,7 +183,7 @@ $facade->addHandler('c', function(ShortcodeInterface $s) { return $s->getContent
 $facade->addEventHandler(Events::FILTER_SHORTCODES, function(FilterShortcodesEvent $event) {
     $parent = $event->getParent();
     if($parent && ($parent->getName() === 'raw' || $parent->hasAncestor('raw'))) {
-        $event->setShortcodes(array());
+        $event->setShortcodes([]);
     }
 });
 
@@ -280,7 +280,7 @@ use Thunder\Shortcode\Serializer\XmlSerializer;
 use Thunder\Shortcode\Serializer\YamlSerializer;
 use Thunder\Shortcode\Shortcode\Shortcode;
 
-$shortcode = new Shortcode('quote', array('name' => 'Thomas'), 'This is a quote!');
+$shortcode = new Shortcode('quote', ['name' => 'Thomas'], 'This is a quote!');
 ```
 
 Text:
@@ -349,7 +349,7 @@ use Thunder\Shortcode\ShortcodeFacade;
 
 $facade = new ShortcodeFacade();
 
-$shortcode = new Shortcode('name', array('arg' => 'val'), 'content', 'bbCode');
+$shortcode = new Shortcode('name', ['arg' => 'val'], 'content', 'bbCode');
 
 $text = $facade->serialize($shortcode, 'text');
 $textShortcode = $facade->unserialize($text, 'text');

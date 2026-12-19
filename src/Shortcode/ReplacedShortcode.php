@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Shortcode;
 
 /**
@@ -32,14 +33,12 @@ final class ReplacedShortcode extends AbstractShortcode
         return $this->replacement;
     }
 
-    /** @return string */
-    public function getText()
+    public function getText(): string
     {
         return $this->text;
     }
 
-    /** @return int */
-    public function getOffset()
+    public function getOffset(): int
     {
         return $this->offset;
     }

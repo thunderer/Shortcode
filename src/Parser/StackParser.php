@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Parser;
 
 use Thunder\Shortcode\Shortcode\ParsedShortcode;
@@ -36,15 +37,9 @@ final class StackParser implements ParserInterface
     /** @var positive-int */
     private $delimiterLength;
 
-    /** @param SyntaxInterface|null $syntax */
-    public function __construct($syntax = null)
+    public function __construct(?SyntaxInterface $syntax = null)
     {
-        // @mago-expect analysis:redundant-comparison, analysis:redundant-logical-operation, analysis:impossible-condition
-        if(null !== $syntax && false === $syntax instanceof SyntaxInterface) {
-            throw new \LogicException('Parameter $syntax must be an instance of SyntaxInterface.');
-        }
-
-        $syntax = $syntax ?: new CommonSyntax();
+        $syntax = $syntax ?? new CommonSyntax();
         $this->delimiter = $syntax->getParameterValueDelimiter();
         // @mago-expect analysis:invalid-property-assignment-value
         $this->delimiterLength = strlen($this->delimiter);
@@ -82,51 +77,41 @@ final class StackParser implements ParserInterface
         $this->paramRegex = '~'.$space.'(?<pn>'.$stringToken.')(?:'.$space.$separator.$space.'(?<pv>'.$value.'))?~us';
     }
 
-    /**
-     * @param string $text
-     *
-     * @return ParsedShortcode[]
-     */
-    public function parse($text)
+    /** @return ParsedShortcode[] */
+    public function parse(string $text): array
     {
         // @mago-expect analysis:reference-to-undefined-variable
-        $count = preg_match_all($this->tagRegex, $text, $matches, PREG_OFFSET_CAPTURE);
+        $count = preg_match_all($this->tagRegex, $text, $matches, PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL);
         if(false === $count || preg_last_error() !== PREG_NO_ERROR) {
             throw new \RuntimeException(sprintf('PCRE failure `%s`.', preg_last_error()));
         }
         if(0 === $count) {
-            return array();
+            return [];
         }
 
+        // @mago-expect analysis:docblock-type-mismatch
+        /** @psalm-var array{0:list<array{0:string,1:int}>,name:list<array{0:string,1:int}>,cname:list<array{0:string|null,1:int}|null>,self:list<array{0:string|null,1:int}|null>,params:list<array{0:string|null,1:int}|null>,bbCode:list<array{0:string|null,1:int}|null>} $matches */
         // pure-ASCII text lets us treat byte offsets as character offsets directly
         $ascii = !preg_match('~[\x80-\xff]~', $text);
         $lastByte = 0;
         $lastChar = 0;
 
         /** @psalm-var list<StackNode> $nodes */
-        $nodes = array();
+        $nodes = [];
         /** @psalm-var list<int> $stack */
-        $stack = array();
+        $stack = [];
         $depth = 0;
-        $openNames = array();
-        // @mago-expect analysis:mismatched-array-index
+        $openNames = [];
         $closeNames = $matches['cname'];
-        // @mago-expect analysis:mismatched-array-index
         $names = $matches['name'];
-        // @mago-expect analysis:mismatched-array-index
         $selfMarkers = $matches['self'];
-        // @mago-expect analysis:mismatched-array-index
         $bbCodes = $matches['bbCode'];
-        // @mago-expect analysis:mismatched-array-index
         $paramStrings = $matches['params'];
 
-        foreach($matches[0] as $index => $whole) {
-            $byteStart = $whole[1];
-            // @mago-expect analysis:invalid-operand, analysis:mixed-assignment
-            $byteEnd = $byteStart + strlen($whole[0]);
+        foreach($matches[0] as $index => [$tag, $byteStart]) {
+            $byteEnd = $byteStart + strlen($tag);
 
-            // @mago-expect analysis:redundant-comparison, analysis:redundant-logical-operation
-            if(isset($closeNames[$index][1]) && $closeNames[$index][1] !== -1) {
+            if(isset($closeNames[$index][0])) {
                 // closing tag: match the innermost open node of the same name.
                 // RegularParser rejects a closing name that is falsy in PHP (`'0'`)
                 // via `if(!$closingName = ...)`, so we faithfully ignore it too.
@@ -158,27 +143,21 @@ final class StackParser implements ParserInterface
                 $offset = $byteStart;
             } else {
                 if($byteStart > $lastByte) {
-                    /** @psalm-suppress PossiblyFalseArgument */
-                    // @mago-expect analysis:invalid-operand, analysis:possibly-invalid-operand, analysis:possibly-invalid-argument, analysis:mixed-argument
                     $lastChar += mb_strlen(substr($text, $lastByte, $byteStart - $lastByte), 'utf-8');
                     $lastByte = $byteStart;
                 }
                 $offset = $lastChar;
             }
 
-            // @mago-expect analysis:redundant-isset-check
-            // @mago-expect analysis:redundant-comparison, analysis:redundant-logical-operation
-            $selfClosing = isset($selfMarkers[$index][1]) && $selfMarkers[$index][1] !== -1;
+            $selfClosing = isset($selfMarkers[$index][0]);
 
             // node tuple: [0]name [1]paramsRaw [2]bbCodeRaw [3]offset [4]start
             //   [5]openEnd [6]parent [7]closed [8]closeStart [9]closeEnd [10]selfClosing
             // parameter/bbCode parsing is deferred to build() so absorbed nodes never pay for it
-            $nodes[] = array(
+            $nodes[] = [
                 $names[$index][0],
-                // @mago-expect analysis:redundant-comparison, analysis:redundant-logical-operation
-                isset($paramStrings[$index][1]) && $paramStrings[$index][1] !== -1 ? $paramStrings[$index][0] : '',
-                // @mago-expect analysis:redundant-comparison, analysis:redundant-logical-operation
-                isset($bbCodes[$index][1]) && $bbCodes[$index][1] !== -1 ? $bbCodes[$index][0] : null,
+                $paramStrings[$index][0] ?? '',
+                $bbCodes[$index][0] ?? null,
                 $offset,
                 $byteStart,
                 $byteEnd,
@@ -187,33 +166,31 @@ final class StackParser implements ParserInterface
                 $selfClosing ? $byteEnd : null,
                 $selfClosing ? $byteEnd : null,
                 $selfClosing,
-            );
+            ];
 
             if(false === $selfClosing) {
                 $stack[$depth++] = count($nodes) - 1;
                 $openName = $names[$index][0];
-                $openNames[$openName] = isset($openNames[$openName]) ? $openNames[$openName] + 1 : 1;
+                $openNames[$openName] = ($openNames[$openName] ?? 0) + 1;
             }
         }
 
-        // @mago-expect analysis:possibly-invalid-argument
         return $this->build($nodes, $text);
     }
 
     /**
      * @psalm-param array<int, StackNode> $nodes
-     * @param string $text
      *
      * @return ParsedShortcode[]
      */
-    private function build(array $nodes, $text)
+    private function build(array $nodes, string $text): array
     {
-        $shortcodes = array();
+        $shortcodes = [];
         // A node is absorbed (part of a closed ancestor's content) iff its parent is
         // closed or itself absorbed. Parents always precede children, so a single
         // forward pass resolves this in O(1) per node instead of walking ancestors.
         /** @psalm-var array<int,bool> $absorbed */
-        $absorbed = array();
+        $absorbed = [];
         foreach($nodes as $index => $node) {
             $parent = $node[6];
             if(null !== $parent && ($nodes[$parent][7] || $absorbed[$parent])) {
@@ -221,45 +198,40 @@ final class StackParser implements ParserInterface
                 continue;
             }
             $absorbed[$index] = false;
+            [$name, $parametersText, $bbCodeText, $offset, $start, $openEnd, , $closed, $closeStart, $closeEnd, $selfClosing] = $node;
 
-            if($node[7]) {
+            if($closed) {
                 // a closed node always has integer close offsets (set on close or self-close)
                 /** @psalm-suppress PossiblyNullOperand */
                 // @mago-expect analysis:possibly-null-operand
-                $content = $node[10] ? null : substr($text, $node[5], $node[8] - $node[5]);
+                $content = $selfClosing ? null : substr($text, $openEnd, $closeStart - $openEnd);
                 /** @psalm-suppress PossiblyNullOperand */
                 // @mago-expect analysis:possibly-null-operand
-                $shortcodeText = substr($text, $node[4], $node[9] - $node[4]);
+                $shortcodeText = substr($text, $start, $closeEnd - $start);
             } else {
                 $content = null;
-                $shortcodeText = substr($text, $node[4], $node[5] - $node[4]);
+                $shortcodeText = substr($text, $start, $openEnd - $start);
             }
 
-            $parameters = '' === $node[1] ? array() : $this->parseParameters($node[1]);
-            $bbCode = null === $node[2] ? null : $this->extractValue($node[2]);
+            $parameters = '' === $parametersText ? [] : $this->parseParameters($parametersText);
+            $bbCode = null === $bbCodeText ? null : $this->extractValue($bbCodeText);
 
-            /** @psalm-suppress PossiblyFalseArgument */
-            $shortcode = new Shortcode($node[0], $parameters, $content, $bbCode);
-            /** @psalm-suppress PossiblyFalseArgument */
-            $shortcodes[] = new ParsedShortcode($shortcode, $shortcodeText, $node[3]);
+            $shortcode = new Shortcode($name, $parameters, $content, $bbCode);
+            $shortcodes[] = new ParsedShortcode($shortcode, $shortcodeText, $offset);
         }
 
         return $shortcodes;
     }
 
-    /**
-     * @param string $text
-     *
-     * @psalm-return array<string,string|null>
-     */
-    private function parseParameters($text)
+    /** @psalm-return array<string,string|null> */
+    private function parseParameters(string $text): array
     {
         // @mago-expect analysis:reference-to-undefined-variable
         if('' === $text || false === preg_match_all($this->paramRegex, $text, $matches, PREG_SET_ORDER)) {
-            return array();
+            return [];
         }
 
-        $parameters = array();
+        $parameters = [];
         foreach($matches as $match) {
             if(!isset($match['pn']) || '' === $match['pn']) {
                 continue;
@@ -271,19 +243,12 @@ final class StackParser implements ParserInterface
         return $parameters;
     }
 
-    /**
-     * @param string $value
-     *
-     * @return string
-     * @psalm-suppress InvalidFalsableReturnType
-     */
-    private function extractValue($value)
+    private function extractValue(string $value): string
     {
         $length = $this->delimiterLength;
         if(strlen($value) >= 2 * $length
             && strncmp($value, $this->delimiter, $length) === 0
             && substr($value, -$length) === $this->delimiter) {
-            /** @psalm-suppress FalsableReturnStatement */
             return substr($value, $length, -$length);
         }
 
@@ -291,4 +256,4 @@ final class StackParser implements ParserInterface
     }
 }
 
-class_alias('Thunder\Shortcode\Parser\StackParser', 'Thunder\Shortcode\Parser\HybridParser');
+class_alias(StackParser::class, 'Thunder\Shortcode\Parser\HybridParser');

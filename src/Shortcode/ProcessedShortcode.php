@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Shortcode;
 
 use Thunder\Shortcode\Processor\ProcessorContext;
@@ -59,21 +60,14 @@ final class ProcessedShortcode extends AbstractShortcode implements ParsedShortc
         $this->baseOffset = $context->baseOffset;
     }
 
-    /**
-     * @internal
-     * @return self
-     */
-    public static function createFromContext(ProcessorContext $context)
+    /** @internal */
+    public static function createFromContext(ProcessorContext $context): self
     {
         return new self($context);
     }
 
-    /**
-     * @param string|null $content
-     *
-     * @return self
-     */
-    public function withContent($content)
+    /** @return self */
+    public function withContent(?string $content): ShortcodeInterface
     {
         $self = clone $this;
         $self->content = $content;
@@ -81,12 +75,7 @@ final class ProcessedShortcode extends AbstractShortcode implements ParsedShortc
         return $self;
     }
 
-    /**
-     * @param string $name
-     *
-     * @return bool
-     */
-    public function hasAncestor($name)
+    public function hasAncestor(string $name): bool
     {
         $self = $this;
 
@@ -100,68 +89,57 @@ final class ProcessedShortcode extends AbstractShortcode implements ParsedShortc
         return false;
     }
 
-    /** @return ProcessedShortcode|null */
-    public function getParent()
+    public function getParent(): ?ProcessedShortcode
     {
         return $this->parent;
     }
 
-    /** @return string */
-    public function getTextContent()
+    public function getTextContent(): string
     {
         return $this->textContent;
     }
 
-    /** @return int */
-    public function getPosition()
+    public function getPosition(): int
     {
         return $this->position;
     }
 
-    /** @return int */
-    public function getNamePosition()
+    public function getNamePosition(): int
     {
         return $this->namePosition;
     }
 
-    /** @return string */
-    public function getText()
+    public function getText(): string
     {
         return $this->text;
     }
 
-    /** @return string */
-    public function getShortcodeText()
+    public function getShortcodeText(): string
     {
         return $this->shortcodeText;
     }
 
-    /** @return int */
-    public function getOffset()
+    public function getOffset(): int
     {
         return $this->offset;
     }
 
-    /** @return int */
-    public function getBaseOffset()
+    public function getBaseOffset(): int
     {
         return $this->baseOffset;
     }
 
-    /** @return int */
-    public function getIterationNumber()
+    public function getIterationNumber(): int
     {
         return $this->iterationNumber;
     }
 
-    /** @return int */
-    public function getRecursionLevel()
+    public function getRecursionLevel(): int
     {
         return $this->recursionLevel;
     }
 
-    /** @return ProcessorInterface */
-    public function getProcessor()
+    public function getProcessor(): ProcessorInterface
     {
         return $this->processor;
     }

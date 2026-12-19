@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Processor;
 
 use Thunder\Shortcode\Shortcode\ProcessedShortcode;
@@ -34,7 +35,7 @@ final class ProcessorContext
     /** @var int */
     public $position = 0;
     /** @psalm-var array<string,int> */
-    public $namePosition = array();
+    public $namePosition = [];
     /** @var string */
     public $text = '';
     /** @var string */

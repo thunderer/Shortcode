@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\EventHandler;
 
 use Thunder\Shortcode\Event\ReplaceShortcodesEvent;
@@ -9,7 +10,7 @@ use Thunder\Shortcode\Event\ReplaceShortcodesEvent;
 final class ReplaceJoinEventHandler
 {
     /** @var string[] */
-    private $names = array();
+    private $names = [];
 
     public function __construct(array $names)
     {
@@ -23,11 +24,11 @@ final class ReplaceJoinEventHandler
         }
     }
 
-    public function __invoke(ReplaceShortcodesEvent $event)
+    public function __invoke(ReplaceShortcodesEvent $event): void
     {
         $shortcode = $event->getShortcode();
-        if($shortcode && in_array($shortcode->getName(), $this->names)) {
-            $replaces = array();
+        if($shortcode && in_array($shortcode->getName(), $this->names, true)) {
+            $replaces = [];
             foreach($event->getReplacements() as $r) {
                 $replaces[] = $r->getReplacement();
             }

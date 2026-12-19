@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Shortcode;
 
 /**
@@ -11,11 +12,7 @@ final class ParsedShortcode extends AbstractShortcode implements ParsedShortcode
     /** @var int */
     private $offset;
 
-    /**
-     * @param string $text
-     * @param int $offset
-     */
-    public function __construct(ShortcodeInterface $shortcode, $text, $offset)
+    public function __construct(ShortcodeInterface $shortcode, string $text, int $offset)
     {
         $this->name = $shortcode->getName();
         $this->parameters = $shortcode->getParameters();
@@ -25,7 +22,8 @@ final class ParsedShortcode extends AbstractShortcode implements ParsedShortcode
         $this->offset = $offset;
     }
 
-    public function withContent($content)
+    /** @return self */
+    public function withContent(?string $content): ShortcodeInterface
     {
         $self = clone $this;
         $self->content = $content;
@@ -33,14 +31,12 @@ final class ParsedShortcode extends AbstractShortcode implements ParsedShortcode
         return $self;
     }
 
-    /** @return string */
-    public function getText()
+    public function getText(): string
     {
         return $this->text;
     }
 
-    /** @return int */
-    public function getOffset()
+    public function getOffset(): int
     {
         return $this->offset;
     }

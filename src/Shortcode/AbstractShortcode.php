@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Shortcode;
 
 /**
@@ -9,77 +10,63 @@ abstract class AbstractShortcode
     /** @var string */
     protected $name;
     /** @psalm-var array<string,string|null> */
-    protected $parameters = array();
+    protected $parameters = [];
     /** @var string|null */
     protected $content;
     /** @var string|null */
     protected $bbCode;
 
-    /** @return bool */
-    public function hasContent()
+    public function hasContent(): bool
     {
         return $this->content !== null;
     }
 
-    /** @return string */
-    public function getName()
+    public function getName(): string
     {
         return $this->name;
     }
 
     /** @psalm-return array<string,string|null> */
-    public function getParameters()
+    public function getParameters(): array
     {
         return $this->parameters;
     }
 
-    /**
-     * @param string $name
-     *
-     * @return bool
-     */
-    public function hasParameter($name)
+    public function hasParameter(string $name): bool
     {
         return array_key_exists($name, $this->parameters);
     }
 
-    /** @return bool */
-    public function hasParameters()
+    public function hasParameters(): bool
     {
         return (bool)$this->parameters;
     }
 
     /**
-     * @param string $name
      * @param string|null $default
      *
      * @psalm-return string|null
      */
-    public function getParameter($name, $default = null)
+    public function getParameter(string $name, $default = null)
     {
         return $this->hasParameter($name) ? $this->parameters[$name] : $default;
     }
 
-    /**
-     * @param int $index
-     *
-     * @return string|null
-     */
-    public function getParameterAt($index)
+    public function getParameterAt(int $index): ?string
     {
         $keys = array_keys($this->parameters);
 
-        return array_key_exists($index, $keys) ? $keys[$index] : null;
+        /** @psalm-suppress RedundantCastGivenDocblockType */
+        // @mago-expect analysis:redundant-cast
+        return array_key_exists($index, $keys) ? (string)$keys[$index] : null;
     }
 
-    /** @return string|null */
-    public function getContent()
+    public function getContent(): ?string
     {
         return $this->content;
     }
 
-    /** @return string|null */
-    public function getBbCode()
+    public function getBbCode(): ?string
     {
         return $this->bbCode;
     }

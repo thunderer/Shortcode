@@ -4,7 +4,7 @@ const THRESHOLD = 0.10;
 
 function results(string $file): array
 {
-    $results = array();
+    $results = [];
     foreach(simplexml_load_file($file)->xpath('//variant') as $variant) {
         $class = (string)$variant->xpath('ancestor::benchmark')[0]['class'];
         $name = substr($class, strrpos($class, '\\') + 1);
@@ -32,11 +32,11 @@ function commit(string $ref, string $sha): string
 $base = results($baseFile);
 $head = results($headFile);
 
-$counts = array();
-$changes = array();
-$ratios = array();
+$counts = [];
+$changes = [];
+$ratios = [];
 foreach($head as $benchmark => $cases) {
-    $counts[$benchmark] = array('improved' => 0, 'regressed' => 0, 'untouched' => 0, 'new' => 0);
+    $counts[$benchmark] = ['improved' => 0, 'regressed' => 0, 'untouched' => 0, 'new' => 0];
     foreach($cases as $case => $time) {
         if(false === isset($base[$benchmark][$case])) {
             $counts[$benchmark]['new']++;
@@ -48,7 +48,7 @@ foreach($head as $benchmark => $cases) {
             continue;
         }
         $counts[$benchmark][$efficiency > 0 ? 'improved' : 'regressed']++;
-        $changes[] = array($efficiency > 0 ? '⚡' : '❌', $benchmark.': '.$case, $base[$benchmark][$case], $time, $efficiency);
+        $changes[] = [$efficiency > 0 ? '⚡' : '❌', $benchmark.': '.$case, $base[$benchmark][$case], $time, $efficiency];
         $ratios[] = 1 + $efficiency;
     }
 }

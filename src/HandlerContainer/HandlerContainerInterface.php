@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\HandlerContainer;
 
 use Thunder\Shortcode\Shortcode\ShortcodeInterface;
@@ -14,8 +15,7 @@ interface HandlerContainerInterface
      *
      * @param string $name Shortcode name
      *
-     * @return callable|null
      * @psalm-return (callable(ShortcodeInterface):string)|null
      */
-    public function get($name);
+    public function get(string $name): ?callable;
 }

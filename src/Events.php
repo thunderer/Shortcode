@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode;
 
 /**
@@ -6,12 +7,12 @@ namespace Thunder\Shortcode;
  */
 final class Events
 {
-    const FILTER_SHORTCODES = 'event.filter-shortcodes';
-    const REPLACE_SHORTCODES = 'event.replace-shortcodes';
+    public const FILTER_SHORTCODES = 'event.filter-shortcodes';
+    public const REPLACE_SHORTCODES = 'event.replace-shortcodes';
 
     /** @return string[] */
-    public static function getEvents()
+    public static function getEvents(): array
     {
-        return array(static::FILTER_SHORTCODES, static::REPLACE_SHORTCODES);
+        return [self::FILTER_SHORTCODES, self::REPLACE_SHORTCODES];
     }
 }

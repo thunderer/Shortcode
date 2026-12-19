@@ -1,6 +1,7 @@
 <?php
 namespace Thunder\Shortcode\Tests;
 
+use PHPUnit\Framework\TestCase;
 use Thunder\Shortcode\HandlerContainer\HandlerContainer;
 use Thunder\Shortcode\HandlerContainer\ImmutableHandlerContainer;
 use Thunder\Shortcode\Shortcode\ShortcodeInterface;
@@ -8,17 +9,17 @@ use Thunder\Shortcode\Shortcode\ShortcodeInterface;
 /**
  * @author Tomasz Kowalczyk <tomasz@kowalczyk.cc>
  */
-final class HandlerContainerTest extends AbstractTestCase
+final class HandlerContainerTest extends TestCase
 {
-    public function testExceptionOnDuplicateHandler()
+    public function testExceptionOnDuplicateHandler(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('name', function () {});
-        $this->willThrowException('RuntimeException');
+        $this->expectException(\RuntimeException::class);
         $handlers->add('name', function () {});
     }
 
-    public function testRemove()
+    public function testRemove(): void
     {
         $handlers = new HandlerContainer();
         static::assertFalse($handlers->has('code'));
@@ -28,24 +29,24 @@ final class HandlerContainerTest extends AbstractTestCase
         static::assertFalse($handlers->has('code'));
     }
 
-    public function testRemoveException()
+    public function testRemoveException(): void
     {
         $handlers = new HandlerContainer();
-        $this->willThrowException('RuntimeException');
+        $this->expectException(\RuntimeException::class);
         $handlers->remove('code');
     }
 
-    public function testNames()
+    public function testNames(): void
     {
         $handlers = new HandlerContainer();
         static::assertEmpty($handlers->getNames());
         $handlers->add('code', function(ShortcodeInterface $s) {});
-        static::assertSame(array('code'), $handlers->getNames());
+        static::assertSame(['code'], $handlers->getNames());
         $handlers->addAlias('c', 'code');
-        static::assertSame(array('code', 'c'), $handlers->getNames());
+        static::assertSame(['code', 'c'], $handlers->getNames());
     }
 
-    public function testHandlerContainer()
+    public function testHandlerContainer(): void
     {
         $x = function () {};
 
@@ -56,14 +57,14 @@ final class HandlerContainerTest extends AbstractTestCase
         static::assertSame($x, $handler->get('x'));
     }
 
-    public function testInvalidHandler()
+    public function testInvalidHandler(): void
     {
         $handlers = new HandlerContainer();
-        $this->willThrowException('RuntimeException');
+        $this->expectException(\TypeError::class);
         $handlers->add('invalid', new \stdClass());
     }
 
-    public function testDefaultHandler()
+    public function testDefaultHandler(): void
     {
         $handlers = new HandlerContainer();
         static::assertNull($handlers->get('missing'));
@@ -72,27 +73,27 @@ final class HandlerContainerTest extends AbstractTestCase
         static::assertNotNull($handlers->get('missing'));
     }
 
-    public function testSetDefaultReturnsContainer()
+    public function testSetDefaultReturnsContainer(): void
     {
         $handlers = new HandlerContainer();
         static::assertSame($handlers, $handlers->setDefault(function () {}));
     }
 
-    public function testExceptionOnInvalidDefaultHandler()
+    public function testExceptionOnInvalidDefaultHandler(): void
     {
         $handlers = new HandlerContainer();
-        $this->willThrowException('RuntimeException');
+        $this->expectException(\TypeError::class);
         $handlers->setDefault('not callable at all');
     }
 
-    public function testExceptionIfAliasingNonExistentHandler()
+    public function testExceptionIfAliasingNonExistentHandler(): void
     {
         $handlers = new HandlerContainer();
-        $this->willThrowException('RuntimeException');
+        $this->expectException(\RuntimeException::class);
         $handlers->addAlias('m', 'missing');
     }
 
-    public function testImmutableHandlerContainer()
+    public function testImmutableHandlerContainer(): void
     {
         $handlers = new HandlerContainer();
         $handlers->add('code', function () {});

@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Shortcode;
 
 /**
@@ -9,18 +10,14 @@ interface ShortcodeInterface
     /**
      * Returns new instance of given shortcode with changed content
      *
-     * @param string $content
-     *
      * @return self
      */
-    public function withContent($content);
+    public function withContent(?string $content): ShortcodeInterface;
 
     /**
      * Returns shortcode name
-     *
-     * @return string
      */
-    public function getName();
+    public function getName(): string;
 
     /**
      * Returns associative array(name => value) of shortcode parameters
@@ -28,7 +25,7 @@ interface ShortcodeInterface
      * @return array
      * @psalm-return array<string,string|null>
      */
-    public function getParameters();
+    public function getParameters(): array;
 
     /**
      * Returns parameter value using its name, will return null for parameter
@@ -39,22 +36,18 @@ interface ShortcodeInterface
      *
      * @return string|null
      */
-    public function getParameter($name, $default = null);
+    public function getParameter(string $name, $default = null);
 
     /**
      * Returns shortcode content (data between opening and closing tag). Null
      * means that shortcode had no content (was self closing), do not confuse
      * that with empty string (hint: use strict comparison operator ===).
-     *
-     * @return string|null
      */
-    public function getContent();
+    public function getContent(): ?string;
 
     /**
      * Returns the so-called "BBCode" fragment when shortcode name is treated
      * like a parameter, eg.: [name="value" /]
-     *
-     * @return string|null
      */
-    public function getBbCode();
+    public function getBbCode(): ?string;
 }

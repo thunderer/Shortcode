@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Handler;
 
 use Thunder\Shortcode\Shortcode\ShortcodeInterface;
@@ -11,11 +12,9 @@ final class NullHandler
     /**
      * Special shortcode to discard any input and return empty text
      *
-     * @param ShortcodeInterface $shortcode
-     *
      * @return null
      */
-    public function __invoke(ShortcodeInterface $shortcode)
+    public function __invoke(ShortcodeInterface $shortcode): ?string
     {
         return null;
     }

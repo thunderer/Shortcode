@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Syntax;
 
 /**
@@ -21,8 +22,7 @@ final class SyntaxBuilder
     {
     }
 
-    /** @return Syntax */
-    public function getSyntax()
+    public function getSyntax(): Syntax
     {
         return new Syntax(
             $this->openingTag,
@@ -38,7 +38,7 @@ final class SyntaxBuilder
      *
      * @return $this
      */
-    public function setOpeningTag($tag)
+    public function setOpeningTag(string $tag): self
     {
         $this->openingTag = $tag;
 
@@ -50,7 +50,7 @@ final class SyntaxBuilder
      *
      * @return $this
      */
-    public function setClosingTag($tag)
+    public function setClosingTag(string $tag): self
     {
         $this->closingTag = $tag;
 
@@ -62,7 +62,7 @@ final class SyntaxBuilder
      *
      * @return $this
      */
-    public function setClosingTagMarker($marker)
+    public function setClosingTagMarker(string $marker): self
     {
         $this->closingTagMarker = $marker;
 
@@ -74,7 +74,7 @@ final class SyntaxBuilder
      *
      * @return $this
      */
-    public function setParameterValueSeparator($separator)
+    public function setParameterValueSeparator(string $separator): self
     {
         $this->parameterValueSeparator = $separator;
 
@@ -86,7 +86,7 @@ final class SyntaxBuilder
      *
      * @return $this
      */
-    public function setParameterValueDelimiter($delimiter)
+    public function setParameterValueDelimiter(string $delimiter): self
     {
         $this->parameterValueDelimiter = $delimiter;
 

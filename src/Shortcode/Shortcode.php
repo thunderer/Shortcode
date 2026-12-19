@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Thunder\Shortcode\Shortcode;
 
 /**
@@ -7,22 +8,17 @@ namespace Thunder\Shortcode\Shortcode;
 final class Shortcode extends AbstractShortcode implements ShortcodeInterface
 {
     /**
-     * @param string $name
      * @param array $parameters
      * @psalm-param array<string,string|null> $parameters
-     * @param string|null $content
-     * @param string|null $bbCode
      */
-    public function __construct($name, array $parameters, $content, $bbCode = null)
+    public function __construct(string $name, array $parameters, ?string $content, ?string $bbCode = null)
     {
-        /** @psalm-suppress RedundantConditionGivenDocblockType, DocblockTypeContradiction */
-        // @mago-expect analysis:redundant-type-comparison, analysis:redundant-comparison, analysis:redundant-logical-operation
-        if(false === is_string($name) || '' === $name) {
+        if('' === $name) {
             throw new \InvalidArgumentException('Shortcode name must be a non-empty string!');
         }
 
         foreach($parameters as $value) {
-            /** @psalm-suppress DocblockTypeContradiction, RedundantConditionGivenDocblockType */
+            /** @psalm-suppress DocblockTypeContradiction */
             // @mago-expect analysis:redundant-comparison, analysis:redundant-logical-operation, analysis:impossible-condition
             if(false === is_string($value) && null !== $value) {
                 throw new \InvalidArgumentException('Parameter values must be either string or empty (null)!');
@@ -35,7 +31,8 @@ final class Shortcode extends AbstractShortcode implements ShortcodeInterface
         $this->bbCode = $bbCode;
     }
 
-    public function withContent($content)
+    /** @return self */
+    public function withContent(?string $content): ShortcodeInterface
     {
         return new self($this->name, $this->parameters, $content, $this->bbCode);
     }
