@@ -1,5 +1,5 @@
 PHP_VERSION ?= 8.5
-PHP := docker-compose run --rm php-${PHP_VERSION}
+PHP := docker compose run --rm php-${PHP_VERSION}
 
 php-version:
 	${PHP} php -v
@@ -7,7 +7,7 @@ cache-clear:
 	sudo rm -rfv coverage .phpunit.result.cache infection.log
 
 docker-build:
-	docker-compose build
+	docker compose build
 
 composer-install:
 	${PHP} composer install
