@@ -2,6 +2,9 @@
 namespace Thunder\Shortcode\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use Thunder\Shortcode\Event\FilterShortcodesEvent;
+use Thunder\Shortcode\EventContainer\EventContainer;
+use Thunder\Shortcode\Events;
 use Thunder\Shortcode\Handler\ContentHandler;
 use Thunder\Shortcode\Handler\DeclareHandler;
 use Thunder\Shortcode\Handler\EmailHandler;
@@ -16,7 +19,9 @@ use Thunder\Shortcode\HandlerContainer\HandlerContainer;
 use Thunder\Shortcode\Parser\RegexParser;
 use Thunder\Shortcode\Parser\RegularParser;
 use Thunder\Shortcode\Processor\Processor;
+use Thunder\Shortcode\Shortcode\ParsedShortcode;
 use Thunder\Shortcode\Shortcode\ParsedShortcodeInterface;
+use Thunder\Shortcode\Shortcode\Shortcode;
 use Thunder\Shortcode\Serializer\JsonSerializer;
 use Thunder\Shortcode\Serializer\TextSerializer;
 use Thunder\Shortcode\Shortcode\ProcessedShortcode;
@@ -120,6 +125,85 @@ final class ProcessorTest extends AbstractTestCase
         $processor = new Processor(new RegularParser(), $handlers);
 
         static::assertSame('<length><length><length>', $processor->process('[x][x][x]'));
+    }
+
+    public function testReplacesAroundMultibyteText()
+    {
+        $handlers = new HandlerContainer();
+        $handlers->add('a', function(ShortcodeInterface $s) { return '<'.$s->getContent().'>'; });
+        $processor = new Processor(new RegularParser(), $handlers);
+
+        static::assertSame("\xF0\x9F\x98\x80<ż> ółw <> ę", $processor->process("\xF0\x9F\x98\x80[a]ż[/a] ółw [a /] ę"));
+        static::assertSame('<> x', $processor->process('[a='.str_repeat("\xF0\x9F\x98\x80", 100).'] x'));
+    }
+
+    /**
+     * @param string $text
+     * @param array $shortcodes
+     * @param string $result
+     *
+     * @dataProvider provideShortcodesFromListener
+     */
+    #[DataProvider('provideShortcodesFromListener')]
+    public function testReplacesShortcodesFromListener($text, array $shortcodes, $result)
+    {
+        static::assertSame($result, $this->processShortcodesFromListener($text, $shortcodes));
+    }
+
+    public static function provideShortcodesFromListener()
+    {
+        return array(
+            array('x [a] y [b] z', array(array('B', '[b]', 8), array('AAAA', '[a]', 2)), 'x AAAA yB] z'),
+            array('x [a] y [b] z', array(array('AAAA', '[a]', 2), array('AAAA', '[a]', 2), array('B', '[b]', 8), array('B', '[b]', 8)), 'x AAAAA y B'),
+            array('x [a] y [b] z', array(array('AAAA', '[a]', -11), array('B', '[b]', -5)), 'AAAAa] y B z'),
+            array('x [a] y [b] z', array(array('AAAA', '[a] y', 2), array('B', 'y [b]', 6)), 'x AAAA z'),
+            array('x [a] y [a] z', array(array('A', 'żżż', 2), array('A', 'żżż', 8)), 'x A y A z'),
+            array('ąąą', array(array('X', '', 4), array('YYY', '', 5), array('ZZZ', '', 6)), 'ąąąZXZYYYZ'),
+            array('x [a] y', array(array('R', '[a]', null)), '' === mb_substr('a', 0, null, 'utf-8') ? 'Ra] y' : 'x [a] yRa] y'),
+            array(str_repeat("\xfc\x84\x80\x80\x80\x80", 5), array(array('R', str_repeat("\xfc\x84\x80\x80\x80\x80", 5), 0)), 'R'),
+            array('x [a] y', array(array(null, '[a]', 2)), 'x  y'),
+        );
+    }
+
+    /**
+     * @param string $text
+     * @param array $shortcodes
+     * @param string $walkResult
+     * @param string $decodeResult
+     *
+     * @dataProvider provideInvalidUtf8ShortcodesFromListener
+     */
+    #[DataProvider('provideInvalidUtf8ShortcodesFromListener')]
+    public function testReplacesInvalidUtf8ShortcodesFromListener($text, array $shortcodes, $walkResult, $decodeResult)
+    {
+        $result = "\xe2A" === mb_substr("\xe2A", 0, 1, 'utf-8') ? $walkResult : $decodeResult;
+
+        static::assertSame($result, $this->processShortcodesFromListener($text, $shortcodes));
+    }
+
+    public static function provideInvalidUtf8ShortcodesFromListener()
+    {
+        return array(
+            array("\xffa [a] \xff", array(array('R', '[a]', 3)), "\xffa R \xff", '?a R ?'),
+            array('x [a] y [b] z', array(array('A', '[a]', 2), array("\xff", '[b]', 8)), "x A y \xff z", 'x A y ? z'),
+        );
+    }
+
+    private function processShortcodesFromListener($text, array $shortcodes)
+    {
+        $handlers = new HandlerContainer();
+        $handlers->setDefault(function(ShortcodeInterface $s) { return $s->getParameter('r'); });
+        $events = new EventContainer();
+        $events->addListener(Events::FILTER_SHORTCODES, function(FilterShortcodesEvent $event) use($shortcodes) {
+            $parsed = array();
+            foreach($shortcodes as $shortcode) {
+                $parsed[] = new ParsedShortcode(new Shortcode('r', array('r' => $shortcode[0]), null), $shortcode[1], $shortcode[2]);
+            }
+            $event->setShortcodes($parsed);
+        });
+        $processor = new Processor(new RegexParser(), $handlers);
+
+        return $processor->withEventContainer($events)->process($text);
     }
 
     public function testProcessorWithoutRecursion()

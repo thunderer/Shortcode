@@ -15,6 +15,7 @@ use Thunder\Shortcode\Shortcode\ShortcodeInterface;
 /**
  * @author Tomasz Kowalczyk <tomasz@kowalczyk.cc>
  */
+// @mago-expect lint:kan-defect
 final class Processor implements ProcessorInterface
 {
     /** @var Handlers */
@@ -141,6 +142,47 @@ final class Processor implements ProcessorInterface
      * @return string
      */
     private function applyReplaces($text, array $replaces)
+    {
+        /** @psalm-suppress DocblockTypeContradiction, RedundantConditionGivenDocblockType */
+        // @mago-expect analysis:redundant-type-comparison, analysis:redundant-comparison, analysis:redundant-logical-operation
+        if(false === is_string($text) || false === extension_loaded('mbstring') || false === mb_check_encoding($text, 'utf-8')) {
+            return $this->applyReplacesReverse($text, $replaces);
+        }
+
+        $textLength = mb_strlen($text, 'utf-8');
+        $result = '';
+        $position = 0;
+        $byte = 0;
+        foreach($replaces as $s) {
+            $offset = $s->getOffset();
+            $shortcodeText = $s->getText();
+            $replacement = $s->getReplacement();
+            /** @psalm-suppress DocblockTypeContradiction, RedundantConditionGivenDocblockType */
+            // @mago-expect analysis:redundant-type-comparison(3), analysis:redundant-comparison(3), analysis:redundant-logical-operation(3)
+            if(false === is_int($offset) || $offset < $position || false === is_string($shortcodeText) || false === is_string($replacement) || false === mb_check_encoding($replacement, 'utf-8')) {
+                return $this->applyReplacesReverse($text, $replaces);
+            }
+            $end = $offset + mb_strlen($shortcodeText, 'utf-8');
+            if($end > $textLength) {
+                return $this->applyReplacesReverse($text, $replaces);
+            }
+
+            $part = mb_substr(mb_substr($text, $byte, 6 * ($end - $position), '8bit'), 0, $end - $position, 'utf-8');
+            $result .= mb_substr($part, 0, $offset - $position, 'utf-8').$replacement;
+            $position = $end;
+            $byte += mb_strlen($part, '8bit');
+        }
+
+        return $result.mb_substr($text, $byte, mb_strlen($text, '8bit'), '8bit');
+    }
+
+    /**
+     * @param string $text
+     * @param ReplacedShortcode[] $replaces
+     *
+     * @return string
+     */
+    private function applyReplacesReverse($text, array $replaces)
     {
         for($i = count($replaces) - 1; $i >= 0; $i--) {
             $s = $replaces[$i];
