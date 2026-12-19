@@ -12,7 +12,7 @@ array-style = { style = "long" }
 cyclomatic-complexity = { exclude = ["src/Parser/StackParser.php", "src/Parser/RegexParser.php", "src/Parser/RegularParser.php", "src/Parser/WordpressParser.php", "src/Processor/Processor.php"] }
 halstead = { exclude = ["src/Parser/StackParser.php", "src/Parser/RegularParser.php", "src/Processor/Processor.php", "src/Utility/RegexBuilderUtility.php"] }
 literal-named-argument = { enabled = false }
-no-boolean-flag-parameter = { exclude = ["src/Parser/RegularParser.php"] }
+no-boolean-flag-parameter = { exclude = ["src/Parser/RegularParser.php", "src/Processor/Processor.php"] }
 no-else-clause = { exclude = ["src/Parser/StackParser.php", "src/Parser/WordpressParser.php"] }
 no-empty = { exclude = ["src/Handler/DeclareHandler.php", "src/HandlerContainer/HandlerContainer.php", "src/Parser/RegularParser.php", "src/Parser/WordpressParser.php", "src/Serializer/TextSerializer.php"] }
 no-isset = { exclude = ["src/Parser/StackParser.php", "src/Parser/RegexParser.php", "src/Parser/WordpressParser.php"] }

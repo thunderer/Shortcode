@@ -13,5 +13,5 @@ interface ProcessorInterface
      *
      * @return string Text with replaced shortcodes
      */
-    public function process($text);
+    public function process(string $text): string;
 }

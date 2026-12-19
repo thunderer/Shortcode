@@ -43,10 +43,8 @@ final class Processor implements ProcessorInterface
      * both limited and unlimited number of iterations.
      *
      * @param string $text Text to process
-     *
-     * @return string
      */
-    public function process($text)
+    public function process(string $text): string
     {
         $iterations = $this->maxIterations === null ? 1 : $this->maxIterations;
         $context = new ProcessorContext();
@@ -65,13 +63,7 @@ final class Processor implements ProcessorInterface
         return $text;
     }
 
-    /**
-     * @param string $name
-     * @param object $event
-     *
-     * @return object
-     */
-    private function dispatchEvent($name, $event)
+    private function dispatchEvent(string $name, object $event): object
     {
         if(null === $this->eventContainer) {
             return $event;
@@ -85,18 +77,8 @@ final class Processor implements ProcessorInterface
         return $event;
     }
 
-    /**
-     * @param string $text
-     * @param ProcessedShortcode|null $parent
-     *
-     * @return string
-     */
-    private function processIteration($text, ProcessorContext $context, $parent = null)
+    private function processIteration(string $text, ProcessorContext $context, ?ProcessedShortcode $parent = null): string
     {
-        // @mago-expect analysis:redundant-comparison, analysis:redundant-logical-operation, analysis:impossible-condition
-        if(null !== $parent && false === $parent instanceof ProcessedShortcode) {
-            throw new \LogicException('Parameter $parent must be an instance of ProcessedShortcode.');
-        }
         if (null !== $this->recursionDepth && $context->recursionLevel > $this->recursionDepth) {
             return $text;
         }
@@ -135,17 +117,10 @@ final class Processor implements ProcessorInterface
         return $applyEvent->hasResult() ? (string)$applyEvent->getResult() : $this->applyReplaces($text, $replaces);
     }
 
-    /**
-     * @param string $text
-     * @param ReplacedShortcode[] $replaces
-     *
-     * @return string
-     */
-    private function applyReplaces($text, array $replaces)
+    /** @param ReplacedShortcode[] $replaces */
+    private function applyReplaces(string $text, array $replaces): string
     {
-        /** @psalm-suppress DocblockTypeContradiction, RedundantConditionGivenDocblockType */
-        // @mago-expect analysis:redundant-type-comparison, analysis:redundant-comparison, analysis:redundant-logical-operation
-        if(false === is_string($text) || false === extension_loaded('mbstring') || false === mb_check_encoding($text, 'utf-8')) {
+        if(false === extension_loaded('mbstring') || false === mb_check_encoding($text, 'utf-8')) {
             return $this->applyReplacesReverse($text, $replaces);
         }
 
@@ -176,13 +151,8 @@ final class Processor implements ProcessorInterface
         return $result.mb_substr($text, $byte, mb_strlen($text, '8bit'), '8bit');
     }
 
-    /**
-     * @param string $text
-     * @param ReplacedShortcode[] $replaces
-     *
-     * @return string
-     */
-    private function applyReplacesReverse($text, array $replaces)
+    /** @param ReplacedShortcode[] $replaces */
+    private function applyReplacesReverse(string $text, array $replaces): string
     {
         for($i = count($replaces) - 1; $i >= 0; $i--) {
             $s = $replaces[$i];
@@ -200,7 +170,7 @@ final class Processor implements ProcessorInterface
      * @psalm-param (callable(ShortcodeInterface):string)|null $handler
      * @return string
      */
-    private function processHandler(ParsedShortcodeInterface $parsed, ProcessorContext $context, $handler)
+    private function processHandler(ParsedShortcodeInterface $parsed, ProcessorContext $context, ?callable $handler)
     {
         $processed = ProcessedShortcode::createFromContext(clone $context);
         $content = $this->processRecursion($processed, $context);
@@ -220,8 +190,7 @@ final class Processor implements ProcessorInterface
         return mb_substr($state, 0, $offset, 'utf-8').(string)$processed->getContent().mb_substr($state, $offset + $length, $stateLength, 'utf-8');
     }
 
-    /** @return string|null */
-    private function processRecursion(ProcessedShortcode $shortcode, ProcessorContext $context)
+    private function processRecursion(ProcessedShortcode $shortcode, ProcessorContext $context): ?string
     {
         $content = $shortcode->getContent();
         if ($this->autoProcessContent && null !== $content) {
@@ -238,12 +207,8 @@ final class Processor implements ProcessorInterface
 
     /**
      * Container for event handlers used in this processor.
-     *
-     * @param EventContainerInterface $eventContainer
-     *
-     * @return self
      */
-    public function withEventContainer(EventContainerInterface $eventContainer)
+    public function withEventContainer(EventContainerInterface $eventContainer): self
     {
         $self = clone $this;
         $self->eventContainer = $eventContainer;
@@ -255,16 +220,10 @@ final class Processor implements ProcessorInterface
      * Recursion depth level, null means infinite, any integer greater than or
      * equal to zero sets value (number of recursion levels). Zero disables
      * recursion. Defaults to null.
-     *
-     * @param int|null $depth
-     *
-     * @return self
      */
-    public function withRecursionDepth($depth)
+    public function withRecursionDepth(?int $depth): self
     {
-        /** @psalm-suppress DocblockTypeContradiction */
-        // @mago-expect analysis:redundant-type-comparison, analysis:redundant-logical-operation
-        if (null !== $depth && !(is_int($depth) && $depth >= 0)) {
+        if (null !== $depth && $depth < 0) {
             $msg = 'Recursion depth must be null (infinite) or integer >= 0!';
             throw new \InvalidArgumentException($msg);
         }
@@ -280,16 +239,10 @@ final class Processor implements ProcessorInterface
      * than zero sets value. Zero is invalid because there must be at least one
      * iteration. Defaults to 1. Loop breaks if result of two consequent
      * iterations shows no change in processed text.
-     *
-     * @param int|null $iterations
-     *
-     * @return self
      */
-    public function withMaxIterations($iterations)
+    public function withMaxIterations(?int $iterations): self
     {
-        /** @psalm-suppress DocblockTypeContradiction */
-        // @mago-expect analysis:redundant-type-comparison, analysis:redundant-logical-operation
-        if (null !== $iterations && !(is_int($iterations) && $iterations > 0)) {
+        if (null !== $iterations && $iterations < 1) {
             $msg = 'Maximum number of iterations must be null (infinite) or integer > 0!';
             throw new \InvalidArgumentException($msg);
         }
@@ -306,18 +259,9 @@ final class Processor implements ProcessorInterface
      * shortcode handler needs to process content on its own. Default true.
      *
      * @param bool $flag True if enabled (default), false otherwise
-     *
-     * @return self
      */
-    public function withAutoProcessContent($flag)
+    public function withAutoProcessContent(bool $flag): self
     {
-        /** @psalm-suppress DocblockTypeContradiction */
-        // @mago-expect analysis:redundant-type-comparison, analysis:impossible-condition
-        if (!is_bool($flag)) {
-            $msg = 'Auto processing flag must be a boolean value!';
-            throw new \InvalidArgumentException($msg);
-        }
-
         $self = clone $this;
         $self->autoProcessContent = $flag;
 
