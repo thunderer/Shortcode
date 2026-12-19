@@ -69,10 +69,10 @@ final class ParserTest extends TestCase
     public function testExceptionOnInvalidParserSyntax()
     {
         $classes = [
-            'Thunder\Shortcode\Parser\RegularParser',
-            'Thunder\Shortcode\Parser\StackParser',
-            'Thunder\Shortcode\Parser\HybridParser',
-            'Thunder\Shortcode\Parser\RegexParser',
+            RegularParser::class,
+            StackParser::class,
+            HybridParser::class,
+            RegexParser::class,
         ];
         foreach($classes as $class) {
             try {
@@ -87,14 +87,14 @@ final class ParserTest extends TestCase
     public function testStackParserExceptionOnInvalidUtf8()
     {
         $parser = new StackParser();
-        $this->expectException('RuntimeException');
+        $this->expectException(\RuntimeException::class);
         $parser->parse("[a]\xff[/a]");
     }
 
     public function testHybridParserExceptionOnInvalidUtf8()
     {
         $parser = new HybridParser();
-        $this->expectException('RuntimeException');
+        $this->expectException(\RuntimeException::class);
         $parser->parse("[a]\xff[/a]");
     }
 
@@ -521,7 +521,7 @@ final class ParserTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertInstanceOf('RuntimeException', $exception);
+        $this->assertInstanceOf(\RuntimeException::class, $exception);
         $this->assertSame($level, ini_get('xdebug.max_nesting_level'));
     }
 
@@ -569,22 +569,22 @@ final class ParserTest extends TestCase
 
     public function testWordpressInvalidNamesException()
     {
-        $this->expectException('InvalidArgumentException');
+        $this->expectException(\InvalidArgumentException::class);
         WordpressParser::createFromNames(['string', new \stdClass()]);
     }
 
     public function testInstances()
     {
-        static::assertInstanceOf('Thunder\Shortcode\Parser\WordPressParser', new WordpressParser());
-        static::assertInstanceOf('Thunder\Shortcode\Parser\StackParser', new StackParser());
-        static::assertInstanceOf('Thunder\Shortcode\Parser\HybridParser', new HybridParser());
-        static::assertInstanceOf('Thunder\Shortcode\Parser\RegularParser', new RegularParser());
+        static::assertInstanceOf(WordpressParser::class, new WordpressParser());
+        static::assertInstanceOf(StackParser::class, new StackParser());
+        static::assertInstanceOf(HybridParser::class, new HybridParser());
+        static::assertInstanceOf(RegularParser::class, new RegularParser());
     }
 
     public function testHybridParserAliasesStackParser()
     {
-        static::assertSame('Thunder\Shortcode\Parser\StackParser', get_class(new \Thunder\Shortcode\Parser\HybridParser()));
-        static::assertInstanceOf('Thunder\Shortcode\Parser\HybridParser', new StackParser());
+        static::assertSame(StackParser::class, get_class(new \Thunder\Shortcode\Parser\HybridParser()));
+        static::assertInstanceOf(HybridParser::class, new StackParser());
     }
 
     /**
@@ -595,8 +595,8 @@ final class ParserTest extends TestCase
     #[PreserveGlobalState(false)]
     public function testHybridParserLoadsStackParser()
     {
-        static::assertFalse(class_exists('Thunder\Shortcode\Parser\StackParser', false));
-        static::assertInstanceOf('Thunder\Shortcode\Parser\StackParser', new \Thunder\Shortcode\Parser\HybridParser());
+        static::assertFalse(class_exists(StackParser::class, false));
+        static::assertInstanceOf(StackParser::class, new \Thunder\Shortcode\Parser\HybridParser());
     }
 
     public function testParsersEndNamesAtSyntaxTokens()

@@ -7,6 +7,7 @@ use Thunder\Shortcode\EventHandler\FilterRawEventHandler;
 use Thunder\Shortcode\Events;
 use Thunder\Shortcode\HandlerContainer\HandlerContainer;
 use Thunder\Shortcode\Parser\RegexParser;
+use Thunder\Shortcode\Shortcode\ParsedShortcodeInterface;
 use Thunder\Shortcode\Shortcode\Shortcode;
 use Thunder\Shortcode\Shortcode\ShortcodeInterface;
 use Thunder\Shortcode\ShortcodeFacade;
@@ -33,7 +34,7 @@ final class FacadeTest extends TestCase
         $this->assertSame('c', $facade->process('[c]c[/c]'));
 
         $shortcodes = $facade->parse('[b]');
-        $this->assertInstanceOf('Thunder\\Shortcode\\Shortcode\\ParsedShortcodeInterface', $shortcodes[0]);
+        $this->assertInstanceOf(ParsedShortcodeInterface::class, $shortcodes[0]);
     }
 
     public function testFacadeEvents()
@@ -94,14 +95,14 @@ EOF;
 
     public function testInvalidSerializationFormatException()
     {
-        $this->expectException('InvalidArgumentException');
+        $this->expectException(\InvalidArgumentException::class);
         $facade = new ShortcodeFacade();
         $facade->serialize(new Shortcode('name', [], null), 'invalid');
     }
 
     public function testInvalidUnserializationFormatException()
     {
-        $this->expectException('InvalidArgumentException');
+        $this->expectException(\InvalidArgumentException::class);
         $facade = new ShortcodeFacade();
         $facade->unserialize('[c]', 'invalid');
     }

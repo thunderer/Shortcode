@@ -49,13 +49,13 @@ final class EventsTest extends TestCase
 
     public function testExceptionOnInvalidFilterShortcodesParent()
     {
-        $this->expectException('TypeError');
+        $this->expectException(\TypeError::class);
         new \Thunder\Shortcode\Event\FilterShortcodesEvent([], new \stdClass());
     }
 
     public function testExceptionOnInvalidReplaceShortcodesShortcode()
     {
-        $this->expectException('TypeError');
+        $this->expectException(\TypeError::class);
         new ReplaceShortcodesEvent('text', [], new \stdClass());
     }
 
@@ -101,26 +101,26 @@ final class EventsTest extends TestCase
     public function testExceptionOnHandlerForUnknownEvent()
     {
         $events = new EventContainer();
-        $this->expectException('InvalidArgumentException');
+        $this->expectException(\InvalidArgumentException::class);
         $events->addListener('invalid', function() {});
     }
 
     public function testExceptionOnInvalidListener()
     {
         $events = new EventContainer();
-        $this->expectException('TypeError');
+        $this->expectException(\TypeError::class);
         $events->addListener(Events::FILTER_SHORTCODES, new \stdClass());
     }
 
     public function testInvalidFilterRawShortcodesNames()
     {
-        $this->expectException('InvalidArgumentException');
+        $this->expectException(\InvalidArgumentException::class);
         new FilterRawEventHandler([new \stdClass()]);
     }
 
     public function testInvalidReplaceJoinNames()
     {
-        $this->expectException('InvalidArgumentException');
+        $this->expectException(\InvalidArgumentException::class);
         new ReplaceJoinEventHandler([new \stdClass()]);
     }
 }

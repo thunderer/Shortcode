@@ -15,7 +15,7 @@ final class HandlerContainerTest extends TestCase
     {
         $handlers = new HandlerContainer();
         $handlers->add('name', function () {});
-        $this->expectException('RuntimeException');
+        $this->expectException(\RuntimeException::class);
         $handlers->add('name', function () {});
     }
 
@@ -32,7 +32,7 @@ final class HandlerContainerTest extends TestCase
     public function testRemoveException()
     {
         $handlers = new HandlerContainer();
-        $this->expectException('RuntimeException');
+        $this->expectException(\RuntimeException::class);
         $handlers->remove('code');
     }
 
@@ -60,7 +60,7 @@ final class HandlerContainerTest extends TestCase
     public function testInvalidHandler()
     {
         $handlers = new HandlerContainer();
-        $this->expectException('TypeError');
+        $this->expectException(\TypeError::class);
         $handlers->add('invalid', new \stdClass());
     }
 
@@ -82,14 +82,14 @@ final class HandlerContainerTest extends TestCase
     public function testExceptionOnInvalidDefaultHandler()
     {
         $handlers = new HandlerContainer();
-        $this->expectException('TypeError');
+        $this->expectException(\TypeError::class);
         $handlers->setDefault('not callable at all');
     }
 
     public function testExceptionIfAliasingNonExistentHandler()
     {
         $handlers = new HandlerContainer();
-        $this->expectException('RuntimeException');
+        $this->expectException(\RuntimeException::class);
         $handlers->addAlias('m', 'missing');
     }
 

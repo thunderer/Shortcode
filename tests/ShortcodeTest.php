@@ -142,7 +142,7 @@ final class ShortcodeTest extends TestCase
 
     public function testShortcodeEmptyNameException()
     {
-        $this->expectException('InvalidArgumentException');
+        $this->expectException(\InvalidArgumentException::class);
         new Shortcode('', [], null);
     }
 }

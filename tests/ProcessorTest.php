@@ -384,35 +384,35 @@ final class ProcessorTest extends TestCase
     public function testExceptionOnInvalidRecursionDepth()
     {
         $processor = new Processor(new RegularParser(), new HandlerContainer());
-        $this->expectException('TypeError');
+        $this->expectException(\TypeError::class);
         $processor->withRecursionDepth(new \stdClass());
     }
 
     public function testExceptionOnInvalidMaxIterations()
     {
         $processor = new Processor(new RegularParser(), new HandlerContainer());
-        $this->expectException('TypeError');
+        $this->expectException(\TypeError::class);
         $processor->withMaxIterations(new \stdClass());
     }
 
     public function testExceptionOnInvalidAutoProcessFlag()
     {
         $processor = new Processor(new RegularParser(), new HandlerContainer());
-        $this->expectException('TypeError');
+        $this->expectException(\TypeError::class);
         $processor->withAutoProcessContent(new \stdClass());
     }
 
     public function testExceptionOnNegativeRecursionDepth()
     {
         $processor = new Processor(new RegularParser(), new HandlerContainer());
-        $this->expectException('InvalidArgumentException');
+        $this->expectException(\InvalidArgumentException::class);
         $processor->withRecursionDepth(-1);
     }
 
     public function testExceptionOnZeroMaxIterations()
     {
         $processor = new Processor(new RegularParser(), new HandlerContainer());
-        $this->expectException('InvalidArgumentException');
+        $this->expectException(\InvalidArgumentException::class);
         $processor->withMaxIterations(0);
     }
 

@@ -118,28 +118,28 @@ final class SerializerTest extends TestCase
         $json = new JsonSerializer();
 
         return [
-            [$text, '[sc /] c [xx]', 'InvalidArgumentException'],
-            [$text, '[/sc]', 'InvalidArgumentException'],
-            [$json, '{}', 'InvalidArgumentException'],
-            [$json, '', 'InvalidArgumentException'],
-            [$json, '{"name":"x","parameters":null}', 'InvalidArgumentException'],
-            [$json, '{"name":"x","parameters":{"key":[]}}', 'InvalidArgumentException'],
-            [$json, '{"name":5,"parameters":{},"content":null}', 'InvalidArgumentException'],
-            [$json, '{"name":"x","parameters":{},"content":[]}', 'InvalidArgumentException'],
-            [$json, '{"name":"x","parameters":{},"content":null,"bbCode":[]}', 'InvalidArgumentException'],
-            [$yaml, 'shortcode: ', 'InvalidArgumentException'],
-            [$yaml, 'name: 5', 'InvalidArgumentException'],
-            [$yaml, 'name: x'."\n".'content: []', 'InvalidArgumentException'],
-            [$yaml, 'name: x'."\n".'bbCode: []', 'InvalidArgumentException'],
-            [$yaml, '', 'InvalidArgumentException'],
-            [$yaml, 'name: x'."\n".'parameters: string', 'InvalidArgumentException'],
-            [$xml, '<shortcode />', 'InvalidArgumentException'],
-            [$xml, '<shortcode name=""><content>sss</content></shortcode>', 'InvalidArgumentException'],
-            [$xml, '<shortcode name="x"><parameters><parameter>xx</parameter></parameters><content>sss</content></shortcode>', 'InvalidArgumentException'],
-            [$xml, '<shortcode name="x"><parameters><parameter name="">xx</parameter></parameters><content>sss</content></shortcode>', 'InvalidArgumentException'],
-            [$xml, '<shortcode name="x"><parameters><parameter name=>xx</parameter></parameters><content>sss</content></shortcode>', 'InvalidArgumentException'],
-            [$xml, '<invalid />', 'InvalidArgumentException'],
-            [$xml, '', 'InvalidArgumentException'],
+            [$text, '[sc /] c [xx]', \InvalidArgumentException::class],
+            [$text, '[/sc]', \InvalidArgumentException::class],
+            [$json, '{}', \InvalidArgumentException::class],
+            [$json, '', \InvalidArgumentException::class],
+            [$json, '{"name":"x","parameters":null}', \InvalidArgumentException::class],
+            [$json, '{"name":"x","parameters":{"key":[]}}', \InvalidArgumentException::class],
+            [$json, '{"name":5,"parameters":{},"content":null}', \InvalidArgumentException::class],
+            [$json, '{"name":"x","parameters":{},"content":[]}', \InvalidArgumentException::class],
+            [$json, '{"name":"x","parameters":{},"content":null,"bbCode":[]}', \InvalidArgumentException::class],
+            [$yaml, 'shortcode: ', \InvalidArgumentException::class],
+            [$yaml, 'name: 5', \InvalidArgumentException::class],
+            [$yaml, 'name: x'."\n".'content: []', \InvalidArgumentException::class],
+            [$yaml, 'name: x'."\n".'bbCode: []', \InvalidArgumentException::class],
+            [$yaml, '', \InvalidArgumentException::class],
+            [$yaml, 'name: x'."\n".'parameters: string', \InvalidArgumentException::class],
+            [$xml, '<shortcode />', \InvalidArgumentException::class],
+            [$xml, '<shortcode name=""><content>sss</content></shortcode>', \InvalidArgumentException::class],
+            [$xml, '<shortcode name="x"><parameters><parameter>xx</parameter></parameters><content>sss</content></shortcode>', \InvalidArgumentException::class],
+            [$xml, '<shortcode name="x"><parameters><parameter name="">xx</parameter></parameters><content>sss</content></shortcode>', \InvalidArgumentException::class],
+            [$xml, '<shortcode name="x"><parameters><parameter name=>xx</parameter></parameters><content>sss</content></shortcode>', \InvalidArgumentException::class],
+            [$xml, '<invalid />', \InvalidArgumentException::class],
+            [$xml, '', \InvalidArgumentException::class],
         ];
     }
 
@@ -153,7 +153,7 @@ final class SerializerTest extends TestCase
 
     public function testExceptionOnInvalidTextSerializerSyntax()
     {
-        $this->expectException('TypeError');
+        $this->expectException(\TypeError::class);
         new TextSerializer(new \stdClass());
     }
 
