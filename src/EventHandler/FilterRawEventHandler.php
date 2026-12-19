@@ -23,7 +23,7 @@ final class FilterRawEventHandler
         }
     }
 
-    public function __invoke(FilterShortcodesEvent $event)
+    public function __invoke(FilterShortcodesEvent $event): void
     {
         $parent = $event->getParent();
         if($parent && \in_array($parent->getName(), $this->names, true)) {

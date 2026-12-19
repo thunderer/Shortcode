@@ -11,12 +11,8 @@ final class NameHandler
     /**
      * [name /]
      * [name]content is ignored[/name]
-     *
-     * @param ShortcodeInterface $shortcode
-     *
-     * @return string
      */
-    public function __invoke(ShortcodeInterface $shortcode)
+    public function __invoke(ShortcodeInterface $shortcode): string
     {
         return $shortcode->getName();
     }

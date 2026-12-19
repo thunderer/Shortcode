@@ -14,8 +14,7 @@ final class DeclareHandler
     /** @var string */
     private $delimiter;
 
-    /** @param string $delimiter */
-    public function __construct(HandlerContainer $container, $delimiter = '%')
+    public function __construct(HandlerContainer $container, string $delimiter = '%')
     {
         $this->handlers = $container;
         $this->delimiter = $delimiter;
@@ -24,10 +23,8 @@ final class DeclareHandler
     /**
      * [declare name]Your name is %value%[/declare]
      * [name value="Thomas" /]
-     *
-     * @param ShortcodeInterface $shortcode
      */
-    public function __invoke(ShortcodeInterface $shortcode)
+    public function __invoke(ShortcodeInterface $shortcode): void
     {
         $args = $shortcode->getParameters();
         if(empty($args)) {

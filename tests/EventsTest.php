@@ -49,13 +49,13 @@ final class EventsTest extends TestCase
 
     public function testExceptionOnInvalidFilterShortcodesParent()
     {
-        $this->expectException('LogicException');
+        $this->expectException('TypeError');
         new \Thunder\Shortcode\Event\FilterShortcodesEvent(array(), new \stdClass());
     }
 
     public function testExceptionOnInvalidReplaceShortcodesShortcode()
     {
-        $this->expectException('LogicException');
+        $this->expectException('TypeError');
         new ReplaceShortcodesEvent('text', array(), new \stdClass());
     }
 
@@ -103,6 +103,13 @@ final class EventsTest extends TestCase
         $events = new EventContainer();
         $this->expectException('InvalidArgumentException');
         $events->addListener('invalid', function() {});
+    }
+
+    public function testExceptionOnInvalidListener()
+    {
+        $events = new EventContainer();
+        $this->expectException('TypeError');
+        $events->addListener(Events::FILTER_SHORTCODES, new \stdClass());
     }
 
     public function testInvalidFilterRawShortcodesNames()

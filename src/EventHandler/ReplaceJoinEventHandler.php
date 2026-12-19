@@ -23,7 +23,7 @@ final class ReplaceJoinEventHandler
         }
     }
 
-    public function __invoke(ReplaceShortcodesEvent $event)
+    public function __invoke(ReplaceShortcodesEvent $event): void
     {
         $shortcode = $event->getShortcode();
         if($shortcode && in_array($shortcode->getName(), $this->names)) {

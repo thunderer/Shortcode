@@ -16,13 +16,8 @@ final class ImmutableHandlerContainer implements HandlerContainerInterface
         $this->handlers = clone $handlers;
     }
 
-    /**
-     * @param string $name
-     *
-     * @return callable|null
-     * @psalm-return (callable(ShortcodeInterface):string)|null
-     */
-    public function get($name)
+    /** @psalm-return (callable(ShortcodeInterface):string)|null */
+    public function get(string $name): ?callable
     {
         return $this->handlers->get($name);
     }

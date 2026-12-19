@@ -22,78 +22,55 @@ final class ReplaceShortcodesEvent
     /** @var string|null */
     private $result;
 
-    /**
-     * @param string $text
-     * @param ReplacedShortcode[] $replacements
-     * @param ShortcodeInterface|null $shortcode
-     */
-    public function __construct($text, array $replacements, $shortcode = null)
+    /** @param ReplacedShortcode[] $replacements */
+    public function __construct(string $text, array $replacements, ?ShortcodeInterface $shortcode = null)
     {
-        // @mago-expect analysis:redundant-comparison, analysis:redundant-logical-operation, analysis:impossible-condition
-        if(null !== $shortcode && false === $shortcode instanceof ShortcodeInterface) {
-            throw new \LogicException('Parameter $shortcode must be an instance of ShortcodeInterface.');
-        }
-
         $this->shortcode = $shortcode;
         $this->text = $text;
 
         $this->setReplacements($replacements);
     }
 
-    /**
-     * @param ReplacedShortcode[] $replacements
-     *
-     * @return void
-     */
-    private function setReplacements(array $replacements)
+    /** @param ReplacedShortcode[] $replacements */
+    private function setReplacements(array $replacements): void
     {
         foreach($replacements as $replacement) {
             $this->addReplacement($replacement);
         }
     }
 
-    /** @return void */
-    private function addReplacement(ReplacedShortcode $replacement)
+    private function addReplacement(ReplacedShortcode $replacement): void
     {
         $this->replacements[] = $replacement;
     }
 
-    /** @return string */
-    public function getText()
+    public function getText(): string
     {
         return $this->text;
     }
 
     /** @return ReplacedShortcode[] */
-    public function getReplacements()
+    public function getReplacements(): array
     {
         return $this->replacements;
     }
 
-    /** @return ShortcodeInterface|null */
-    public function getShortcode()
+    public function getShortcode(): ?ShortcodeInterface
     {
         return $this->shortcode;
     }
 
-    /**
-     * @param string $result
-     *
-     * @return void
-     */
-    public function setResult($result)
+    public function setResult(string $result): void
     {
         $this->result = $result;
     }
 
-    /** @return string|null */
-    public function getResult()
+    public function getResult(): ?string
     {
         return $this->result;
     }
 
-    /** @return bool */
-    public function hasResult()
+    public function hasResult(): bool
     {
         return null !== $this->result;
     }

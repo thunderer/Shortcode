@@ -11,20 +11,15 @@ final class PlaceholderHandler
     /** @var string */
     private $delimiter;
 
-    /** @param string $delimiter */
-    public function __construct($delimiter = '%')
+    public function __construct(string $delimiter = '%')
     {
         $this->delimiter = $delimiter;
     }
 
     /**
      * [placeholder value=18]You age is %value%[/placeholder]
-     *
-     * @param ShortcodeInterface $shortcode
-     *
-     * @return mixed
      */
-    public function __invoke(ShortcodeInterface $shortcode)
+    public function __invoke(ShortcodeInterface $shortcode): string
     {
         $args = $shortcode->getParameters();
         $delimiter = $this->delimiter;

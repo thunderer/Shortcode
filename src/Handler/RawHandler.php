@@ -14,12 +14,8 @@ final class RawHandler
 
     /**
      * [raw]any content [with] or [without /] shortcodes[/raw]
-     *
-     * @param ProcessedShortcode $shortcode
-     *
-     * @return string
      */
-    public function __invoke(ProcessedShortcode $shortcode)
+    public function __invoke(ProcessedShortcode $shortcode): string
     {
         return $shortcode->getTextContent();
     }

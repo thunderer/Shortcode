@@ -10,12 +10,8 @@ final class ContentHandler
 {
     /**
      * [content]text to display[/content]
-     *
-     * @param ShortcodeInterface $shortcode
-     *
-     * @return null|string
      */
-    public function __invoke(ShortcodeInterface $shortcode)
+    public function __invoke(ShortcodeInterface $shortcode): ?string
     {
         return $shortcode->getContent();
     }

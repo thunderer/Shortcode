@@ -15,13 +15,7 @@ final class EventContainer implements EventContainerInterface
     {
     }
 
-    /**
-     * @param string $event
-     * @param callable $handler
-     *
-     * @return void
-     */
-    public function addListener($event, $handler)
+    public function addListener(string $event, callable $handler): void
     {
         if(!\in_array($event, Events::getEvents(), true)) {
             throw new \InvalidArgumentException(sprintf('Unsupported event %s!', $event));
@@ -34,22 +28,13 @@ final class EventContainer implements EventContainerInterface
         $this->listeners[$event][] = $handler;
     }
 
-    /**
-     * @param string $event
-     *
-     * @psalm-return list<callable>
-     */
-    public function getListeners($event)
+    /** @psalm-return list<callable> */
+    public function getListeners(string $event): array
     {
         return $this->hasEvent($event) ? $this->listeners[$event] : array();
     }
 
-    /**
-     * @param string $name
-     *
-     * @return bool
-     */
-    private function hasEvent($name)
+    private function hasEvent(string $name): bool
     {
         return array_key_exists($name, $this->listeners);
     }

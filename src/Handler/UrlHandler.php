@@ -12,12 +12,8 @@ final class UrlHandler
      * [url="http://example.org"]Click![/url]
      * [url="http://example.org" /]
      * [url]http://example.org[/url]
-     *
-     * @param ShortcodeInterface $shortcode
-     *
-     * @return string
      */
-    public function __invoke(ShortcodeInterface $shortcode)
+    public function __invoke(ShortcodeInterface $shortcode): string
     {
         $url = null !== $shortcode->getBbCode() ? $shortcode->getBbCode() : $shortcode->getContent();
 

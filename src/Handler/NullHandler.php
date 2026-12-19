@@ -11,11 +11,9 @@ final class NullHandler
     /**
      * Special shortcode to discard any input and return empty text
      *
-     * @param ShortcodeInterface $shortcode
-     *
      * @return null
      */
-    public function __invoke(ShortcodeInterface $shortcode)
+    public function __invoke(ShortcodeInterface $shortcode): ?string
     {
         return null;
     }

@@ -60,7 +60,7 @@ final class HandlerContainerTest extends TestCase
     public function testInvalidHandler()
     {
         $handlers = new HandlerContainer();
-        $this->expectException('RuntimeException');
+        $this->expectException('TypeError');
         $handlers->add('invalid', new \stdClass());
     }
 
@@ -82,7 +82,7 @@ final class HandlerContainerTest extends TestCase
     public function testExceptionOnInvalidDefaultHandler()
     {
         $handlers = new HandlerContainer();
-        $this->expectException('RuntimeException');
+        $this->expectException('TypeError');
         $handlers->setDefault('not callable at all');
     }
 

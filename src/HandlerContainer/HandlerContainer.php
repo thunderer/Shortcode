@@ -14,16 +14,12 @@ final class HandlerContainer implements HandlerContainerInterface
     private $default = null;
 
     /**
-     * @param string $name
-     * @param callable $handler
      * @psalm-param callable(ShortcodeInterface):string $handler
      *
      * @return $this
      */
-    public function add($name, $handler)
+    public function add(string $name, callable $handler): self
     {
-        $this->guardHandler($handler);
-
         if (empty($name) || $this->has($name)) {
             $msg = 'Invalid name or duplicate shortcode handler for %s!';
             throw new \RuntimeException(sprintf($msg, $name));
@@ -34,13 +30,8 @@ final class HandlerContainer implements HandlerContainerInterface
         return $this;
     }
 
-    /**
-     * @param string $alias
-     * @param string $name
-     *
-     * @return $this
-     */
-    public function addAlias($alias, $name)
+    /** @return $this */
+    public function addAlias(string $alias, string $name): self
     {
         if (false === $this->has($name)) {
             $msg = 'Failed to add an alias %s to non existent handler %s!';
@@ -52,12 +43,7 @@ final class HandlerContainer implements HandlerContainerInterface
         return $this->add($alias, $this->get($name));
     }
 
-    /**
-     * @param string $name
-     *
-     * @return void
-     */
-    public function remove($name)
+    public function remove(string $name): void
     {
         if (false === $this->has($name)) {
             $msg = 'Failed to remove non existent handler %s!';
@@ -68,57 +54,31 @@ final class HandlerContainer implements HandlerContainerInterface
     }
 
     /**
-     * @param callable $handler
      * @psalm-param callable(ShortcodeInterface):string $handler
      *
      * @return $this
      */
-    public function setDefault($handler)
+    public function setDefault(callable $handler): self
     {
-        $this->guardHandler($handler);
-
         $this->default = $handler;
 
         return $this;
     }
 
     /** @return string[] */
-    public function getNames()
+    public function getNames(): array
     {
         return array_keys($this->handlers);
     }
 
-    /**
-     * @param string $name
-     *
-     * @return callable|null
-     * @psalm-return (callable(ShortcodeInterface):string)|null
-     */
-    public function get($name)
+    /** @psalm-return (callable(ShortcodeInterface):string)|null */
+    public function get(string $name): ?callable
     {
         return $this->has($name) ? $this->handlers[$name] : $this->default;
     }
 
-    /**
-     * @param string $name
-     *
-     * @return bool
-     */
-    public function has($name)
+    public function has(string $name): bool
     {
         return array_key_exists($name, $this->handlers);
-    }
-
-    /**
-     * @param callable $handler
-     *
-     * @return void
-     */
-    private function guardHandler($handler)
-    {
-        // @mago-expect analysis:redundant-type-comparison
-        if (!is_callable($handler)) {
-            throw new \RuntimeException('Shortcode handler must be callable!');
-        }
     }
 }
