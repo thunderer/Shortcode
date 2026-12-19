@@ -18,7 +18,7 @@ final class TextSerializer implements SerializerInterface
 
     public function __construct(?SyntaxInterface $syntax = null)
     {
-        $this->syntax = $syntax ?: new Syntax();
+        $this->syntax = $syntax ?? new Syntax();
     }
 
     /** @inheritDoc */

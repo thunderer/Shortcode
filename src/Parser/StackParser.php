@@ -39,7 +39,7 @@ final class StackParser implements ParserInterface
 
     public function __construct(?SyntaxInterface $syntax = null)
     {
-        $syntax = $syntax ?: new CommonSyntax();
+        $syntax = $syntax ?? new CommonSyntax();
         $this->delimiter = $syntax->getParameterValueDelimiter();
         // @mago-expect analysis:invalid-property-assignment-value
         $this->delimiterLength = strlen($this->delimiter);

@@ -51,7 +51,7 @@ final class RegularParser implements ParserInterface
 
     public function __construct(?SyntaxInterface $syntax = null)
     {
-        $this->lexerRegex = $this->prepareLexer($syntax ?: new CommonSyntax());
+        $this->lexerRegex = $this->prepareLexer($syntax ?? new CommonSyntax());
         $this->nameRegex = '~^'.RegexBuilderUtility::buildNameRegex().'$~us';
     }
 

@@ -125,8 +125,8 @@ final class WordpressParser implements ParserInterface
         }
 
         foreach($parameters as $key => $value) {
-            // NOTE: the `?: ''` fallback is the only change from the way WordPress parses shortcodes to satisfy Psalm's PossiblyNullArgument
-            $value = $value ?: '';
+            // NOTE: the `?? ''` fallback is the only change from the way WordPress parses shortcodes to satisfy Psalm's PossiblyNullArgument
+            $value = $value ?? '';
             if(false !== strpos($value, '<') && 1 !== preg_match('/^[^<]*+(?:<[^>]*+>[^<]*+)*+$/', $value)) {
                 $parameters[$key] = '';
             }
