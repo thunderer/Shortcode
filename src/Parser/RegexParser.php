@@ -67,16 +67,15 @@ final class RegexParser implements ParserInterface
     private function parseSingle(string $text, int $offset): ParsedShortcode
     {
         // @mago-expect analysis:reference-to-undefined-variable
-        preg_match($this->singleShortcodeRegex, $text, $matches, PREG_OFFSET_CAPTURE);
+        preg_match($this->singleShortcodeRegex, $text, $matches, PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL);
 
-        // @mago-expect analysis:docblock-type-mismatch
-        /** @psalm-var array<string,array{0:string,1:int}> $matches */
+        /** @psalm-var array{name:array{0:string,1:int},parameters?:array{0:string,1:int},bbCode?:array{0:string|null,1:int}|null,content?:array{0:string|null,1:int}|null} $matches */
         $name = $matches['name'][0];
         $parameters = isset($matches['parameters'][0]) ? $this->parseParameters($matches['parameters'][0]) : [];
-        $bbCode = isset($matches['bbCode'][0]) && $matches['bbCode'][1] !== -1
+        $bbCode = isset($matches['bbCode'][0])
             ? $this->extractValue($matches['bbCode'][0])
             : null;
-        $content = isset($matches['content'][0]) && $matches['content'][1] !== -1 ? $matches['content'][0] : null;
+        $content = $matches['content'][0] ?? null;
 
         return new ParsedShortcode(new Shortcode($name, $parameters, $content, $bbCode), $text, $offset);
     }

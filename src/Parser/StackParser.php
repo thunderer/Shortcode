@@ -81,7 +81,7 @@ final class StackParser implements ParserInterface
     public function parse(string $text): array
     {
         // @mago-expect analysis:reference-to-undefined-variable
-        $count = preg_match_all($this->tagRegex, $text, $matches, PREG_OFFSET_CAPTURE);
+        $count = preg_match_all($this->tagRegex, $text, $matches, PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL);
         if(false === $count || preg_last_error() !== PREG_NO_ERROR) {
             throw new \RuntimeException(sprintf('PCRE failure `%s`.', preg_last_error()));
         }
@@ -90,7 +90,7 @@ final class StackParser implements ParserInterface
         }
 
         // @mago-expect analysis:docblock-type-mismatch
-        /** @psalm-var array<array-key,list<array{0:string,1:int}>> $matches */
+        /** @psalm-var array{0:list<array{0:string,1:int}>,name:list<array{0:string,1:int}>,cname:list<array{0:string|null,1:int}|null>,self:list<array{0:string|null,1:int}|null>,params:list<array{0:string|null,1:int}|null>,bbCode:list<array{0:string|null,1:int}|null>} $matches */
         // pure-ASCII text lets us treat byte offsets as character offsets directly
         $ascii = !preg_match('~[\x80-\xff]~', $text);
         $lastByte = 0;
@@ -111,7 +111,7 @@ final class StackParser implements ParserInterface
         foreach($matches[0] as $index => [$tag, $byteStart]) {
             $byteEnd = $byteStart + strlen($tag);
 
-            if(isset($closeNames[$index][1]) && $closeNames[$index][1] !== -1) {
+            if(isset($closeNames[$index][0])) {
                 // closing tag: match the innermost open node of the same name.
                 // RegularParser rejects a closing name that is falsy in PHP (`'0'`)
                 // via `if(!$closingName = ...)`, so we faithfully ignore it too.
@@ -150,16 +150,15 @@ final class StackParser implements ParserInterface
                 $offset = $lastChar;
             }
 
-            // @mago-expect analysis:redundant-isset-check
-            $selfClosing = isset($selfMarkers[$index][1]) && $selfMarkers[$index][1] !== -1;
+            $selfClosing = isset($selfMarkers[$index][0]);
 
             // node tuple: [0]name [1]paramsRaw [2]bbCodeRaw [3]offset [4]start
             //   [5]openEnd [6]parent [7]closed [8]closeStart [9]closeEnd [10]selfClosing
             // parameter/bbCode parsing is deferred to build() so absorbed nodes never pay for it
             $nodes[] = [
                 $names[$index][0],
-                isset($paramStrings[$index][1]) && $paramStrings[$index][1] !== -1 ? $paramStrings[$index][0] : '',
-                isset($bbCodes[$index][1]) && $bbCodes[$index][1] !== -1 ? $bbCodes[$index][0] : null,
+                $paramStrings[$index][0] ?? '',
+                $bbCodes[$index][0] ?? null,
                 $offset,
                 $byteStart,
                 $byteEnd,

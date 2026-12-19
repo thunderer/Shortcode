@@ -73,10 +73,10 @@ final class WordpressParser implements ParserInterface
         /** @var non-empty-string $regex */
         $regex = str_replace('<NAMES>', $names, self::$shortcodeRegex);
         // @mago-expect analysis:reference-to-undefined-variable
-        preg_match_all($regex, $text, $matches, PREG_OFFSET_CAPTURE);
+        preg_match_all($regex, $text, $matches, PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL);
 
         // @mago-expect analysis:docblock-type-mismatch
-        /** @psalm-var array<array-key,list<array{0:string,1:int}>> $matches */
+        /** @psalm-var array{0:list<array{0:string,1:int}>,2:list<array{0:string,1:int}>,3:list<array{0:string,1:int}>,5:list<array{0:string|null,1:int}|null>} $matches */
         $shortcodes = [];
         $count = count($matches[0]);
         $lastByteOffset = 0;
@@ -84,7 +84,7 @@ final class WordpressParser implements ParserInterface
         for($i = 0; $i < $count; $i++) {
             $name = $matches[2][$i][0];
             $parameters = self::parseParameters($matches[3][$i][0]);
-            $content = $matches[5][$i][1] !== -1 ? $matches[5][$i][0] : null;
+            $content = $matches[5][$i][0] ?? null;
             [$match, $byteOffset] = $matches[0][$i];
             if($byteOffset > $lastByteOffset) {
                 $lastCharacterOffset += mb_strlen(substr($text, $lastByteOffset, $byteOffset - $lastByteOffset), 'utf-8');
