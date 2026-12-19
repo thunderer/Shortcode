@@ -18,7 +18,6 @@ no-isset = { exclude = ["src/Parser/StackParser.php", "src/Parser/RegexParser.ph
 no-redundant-block = { exclude = ["src/Parser/RegularParser.php"] }
 prefer-arrow-function = { enabled = false }
 str-contains = { enabled = false }
-strict-behavior = { enabled = false }
 too-many-methods = { exclude = ["src/Parser/RegularParser.php", "src/Processor/Processor.php", "src/ShortcodeFacade.php"] }
 use-compound-assignment = { exclude = ["src/Parser/StackParser.php", "src/Parser/WordpressParser.php"] }
 
