@@ -55,7 +55,7 @@ abstract class AbstractShortcode
     {
         $keys = array_keys($this->parameters);
 
-        return array_key_exists($index, $keys) ? $keys[$index] : null;
+        return $keys[$index] ?? null;
     }
 
     public function getContent(): ?string

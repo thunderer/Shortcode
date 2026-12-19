@@ -33,11 +33,10 @@ final class DeclareHandler
         $keys = array_keys($args);
         $name = array_shift($keys);
         $content = (string)$shortcode->getContent();
-        $delimiter = $this->delimiter;
 
-        $this->handlers->add($name, function(ShortcodeInterface $shortcode) use($content, $delimiter) {
+        $this->handlers->add($name, function(ShortcodeInterface $shortcode) use($content) {
             $args = $shortcode->getParameters();
-            $keys = array_map(function($key) use($delimiter) { return $delimiter.$key.$delimiter; }, array_keys($args));
+            $keys = array_map(function($key) { return $this->delimiter.$key.$this->delimiter; }, array_keys($args));
             /** @var string[] $values */
             $values = array_values($args);
 

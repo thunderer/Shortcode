@@ -15,8 +15,8 @@ final class EmailHandler
      */
     public function __invoke(ShortcodeInterface $shortcode): string
     {
-        $email = null !== $shortcode->getBbCode() ? $shortcode->getBbCode() : $shortcode->getContent();
-        $content = $shortcode->getContent() === null ? $email : $shortcode->getContent();
+        $email = $shortcode->getBbCode() ?? $shortcode->getContent();
+        $content = $shortcode->getContent() ?? $email;
 
         return '<a href="mailto:'.(string)$email.'">'.(string)$content.'</a>';
     }

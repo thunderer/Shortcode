@@ -46,7 +46,7 @@ final class Processor implements ProcessorInterface
      */
     public function process(string $text): string
     {
-        $iterations = $this->maxIterations === null ? 1 : $this->maxIterations;
+        $iterations = $this->maxIterations ?? 1;
         $context = new ProcessorContext();
         $context->processor = $this;
 
@@ -95,11 +95,10 @@ final class Processor implements ProcessorInterface
             : 0;
         foreach ($shortcodes as $shortcode) {
             $name = $shortcode->getName();
-            $hasNamePosition = array_key_exists($name, $context->namePosition);
 
             $context->baseOffset = $baseOffset + $shortcode->getOffset();
             $context->position++;
-            $context->namePosition[$name] = $hasNamePosition ? $context->namePosition[$name] + 1 : 1;
+            $context->namePosition[$name] = ($context->namePosition[$name] ?? 0) + 1;
             $context->shortcodeText = $shortcode->getText();
             $context->offset = $shortcode->getOffset();
             $context->shortcode = $shortcode;

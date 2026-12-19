@@ -74,7 +74,7 @@ final class HandlerContainer implements HandlerContainerInterface
     /** @psalm-return (callable(ShortcodeInterface):string)|null */
     public function get(string $name): ?callable
     {
-        return $this->has($name) ? $this->handlers[$name] : $this->default;
+        return $this->handlers[$name] ?? $this->default;
     }
 
     public function has(string $name): bool

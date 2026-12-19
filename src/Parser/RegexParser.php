@@ -85,13 +85,12 @@ final class RegexParser implements ParserInterface
         // @mago-expect analysis:reference-to-undefined-variable
         preg_match_all($this->parametersRegex, $text, $argsMatches);
 
-        // loop because PHP 5.3 can't handle $this properly and I want separate methods
         $return = array();
         foreach ($argsMatches[1] as $item) {
             /** @psalm-var array{0:string,1:string} $parts */
             $parts = explode($this->parameterValueSeparator, $item, 2);
-            // @mago-expect analysis:redundant-condition
-            $return[trim($parts[0])] = $this->parseValue(isset($parts[1]) ? $parts[1] : null);
+            // @mago-expect analysis:redundant-null-coalesce
+            $return[trim($parts[0])] = $this->parseValue($parts[1] ?? null);
         }
 
         return $return;

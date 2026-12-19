@@ -31,11 +31,6 @@ final class EventContainer implements EventContainerInterface
     /** @psalm-return list<callable> */
     public function getListeners(string $event): array
     {
-        return $this->hasEvent($event) ? $this->listeners[$event] : array();
-    }
-
-    private function hasEvent(string $name): bool
-    {
-        return array_key_exists($name, $this->listeners);
+        return $this->listeners[$event] ?? array();
     }
 }

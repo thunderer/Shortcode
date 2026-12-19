@@ -15,7 +15,7 @@ final class UrlHandler
      */
     public function __invoke(ShortcodeInterface $shortcode): string
     {
-        $url = null !== $shortcode->getBbCode() ? $shortcode->getBbCode() : $shortcode->getContent();
+        $url = $shortcode->getBbCode() ?? $shortcode->getContent();
 
         return '<a href="'.(string)$url.'">'.(string)$shortcode->getContent().'</a>';
     }

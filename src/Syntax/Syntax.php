@@ -41,30 +41,30 @@ final class Syntax implements SyntaxInterface
     /** @return non-empty-string */
     public function getOpeningTag(): string
     {
-        return null !== $this->openingTag ? $this->openingTag : '[';
+        return $this->openingTag ?? '[';
     }
 
     /** @return non-empty-string */
     public function getClosingTag(): string
     {
-        return null !== $this->closingTag ? $this->closingTag : ']';
+        return $this->closingTag ?? ']';
     }
 
     /** @return non-empty-string */
     public function getClosingTagMarker(): string
     {
-        return null !== $this->closingTagMarker ? $this->closingTagMarker : '/';
+        return $this->closingTagMarker ?? '/';
     }
 
     /** @return non-empty-string */
     public function getParameterValueSeparator(): string
     {
-        return null !== $this->parameterValueSeparator ? $this->parameterValueSeparator : '=';
+        return $this->parameterValueSeparator ?? '=';
     }
 
     /** @return non-empty-string */
     public function getParameterValueDelimiter(): string
     {
-        return null !== $this->parameterValueDelimiter ? $this->parameterValueDelimiter : '"';
+        return $this->parameterValueDelimiter ?? '"';
     }
 }

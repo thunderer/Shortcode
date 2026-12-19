@@ -182,7 +182,7 @@ final class StackParser implements ParserInterface
             if(false === $selfClosing) {
                 $stack[$depth++] = count($nodes) - 1;
                 $openName = $names[$index][0];
-                $openNames[$openName] = isset($openNames[$openName]) ? $openNames[$openName] + 1 : 1;
+                $openNames[$openName] = ($openNames[$openName] ?? 0) + 1;
             }
         }
 
@@ -271,4 +271,4 @@ final class StackParser implements ParserInterface
     }
 }
 
-class_alias('Thunder\Shortcode\Parser\StackParser', 'Thunder\Shortcode\Parser\HybridParser');
+class_alias(StackParser::class, 'Thunder\Shortcode\Parser\HybridParser');

@@ -39,8 +39,8 @@ final class YamlSerializer implements SerializerInterface
         /** @var string $name */
         $name = array_key_exists('name', $data) ? $data['name'] : null;
         $parameters = array_key_exists('parameters', $data) ? $data['parameters'] : array();
-        $content = array_key_exists('content', $data) ? $data['content'] : null;
-        $bbCode = array_key_exists('bbCode', $data) ? $data['bbCode'] : null;
+        $content = $data['content'] ?? null;
+        $bbCode = $data['bbCode'] ?? null;
 
         /** @psalm-suppress DocblockTypeContradiction */
         // @mago-expect analysis:redundant-type-comparison, analysis:impossible-condition

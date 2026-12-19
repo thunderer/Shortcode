@@ -2,7 +2,7 @@
 namespace Thunder\Shortcode\Parser;
 
 // @mago-expect analysis:unused-statement
-class_exists('Thunder\Shortcode\Parser\StackParser');
+class_exists(StackParser::class);
 
 /** @psalm-suppress TypeDoesNotContainType */
 // @mago-expect analysis:impossible-condition
