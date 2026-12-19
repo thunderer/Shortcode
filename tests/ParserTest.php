@@ -399,6 +399,21 @@ final class ParserTest extends AbstractTestCase
         }
     }
 
+    public function testParameterNamedZero()
+    {
+        foreach(array(new RegularParser(), new StackParser(), new HybridParser()) as $parser) {
+            $this->assertShortcodes($parser->parse('[a 0=1][a 0][a x=1 0=2][a 0\\b=1]'), array());
+
+            $this->assertShortcodes($parser->parse('[a 0="[b]"]'), array(
+                new ParsedShortcode(new Shortcode('b', array(), null, null), '[b]', 6),
+            ));
+
+            $this->assertShortcodes($parser->parse('[a 00=1 x=0]'), array(
+                new ParsedShortcode(new Shortcode('a', array('00' => '1', 'x' => '0'), null, null), '[a 00=1 x=0]', 0),
+            ));
+        }
+    }
+
     public function testStackParserSkipsEscapedTags()
     {
         foreach(array(new RegularParser(), new StackParser(), new HybridParser()) as $parser) {

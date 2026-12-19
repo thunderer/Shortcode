@@ -71,8 +71,8 @@ final class StackParser implements ParserInterface
         // shortcode name; must end on a token boundary so `[foo.bar]` is rejected wholesale
         $name = '(?:'.$notSpecial.'[a-zA-Z0-9_*-])++';
         $boundary = '(?=\s|'.$special.'|$)';
-        // a parameter name is a single string token, not a glued run
-        $parameters = '(?<params>(?:'.$space.$stringToken.'(?:'.$space.$separator.$space.$value.')?)*+)';
+        // a parameter name is a single string token, not a glued run; RegularParser rejects the name `0`
+        $parameters = '(?<params>(?:'.$space.'(?!0(?:\s|\\\\|'.$special.'|$))'.$stringToken.'(?:'.$space.$separator.$space.$value.')?)*+)';
         $bbCode = '(?:'.$separator.$space.'(?<bbCode>'.$value.')'.$space.')?+';
 
         $closingTagRule = $openTag.$space.$marker.$space.'(?<cname>'.$name.')'.$space.$closeTag;
